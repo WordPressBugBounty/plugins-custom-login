@@ -21,7 +21,7 @@ $div_close = '</ul></div>';
 echo $div_open;
 switch ($instance->getWidget()->getType()) {
     case Widget::TYPE_RSS:
-        $template = __DIR__ . 'dashboard-widget/rss.php';
+        $template = __DIR__ . '/dashboard-widget/rss.php';
         break;
     default:
         $template = __DIR__ . '/dashboard-widget/rest.php';

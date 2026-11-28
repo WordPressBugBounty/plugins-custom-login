@@ -13,7 +13,13 @@ use TheFrosty\WpUtilities\Models\BaseModel;
 class SettingSection extends BaseModel
 {
 
+    /**
+     * @var string
+     */
     public const SECTION_ID = 'id';
+    /**
+     * @var string
+     */
     public const SECTION_TITLE = 'title';
 
     /**

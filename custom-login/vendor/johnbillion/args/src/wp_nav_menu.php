@@ -14,11 +14,12 @@ use WP_Term;
  */
 class wp_nav_menu extends Shared\Base {
 	/**
-	 * Desired menu. Accepts a menu ID, slug, name, or object.
-	 *
-	 * Default empty.
-	 */
-	public int|string|WP_Term $menu;
+     * Desired menu. Accepts a menu ID, slug, name, or object.
+     *
+     * Default empty.
+     * @var int|string|\WP_Term
+     */
+    public $menu;
 
 	/**
 	 * CSS class to use for the ul element which forms the menu.

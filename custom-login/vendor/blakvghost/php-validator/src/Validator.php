@@ -19,6 +19,19 @@ use BlakvGhost\PHPValidator\Rules\NullableRule;
 class Validator extends RulesMaped
 {
 
+    /**
+     * @var array
+     */
+    private array $data;
+    /**
+     * @var array
+     */
+    private array $rules;
+    /**
+     * @var array
+     */
+    private array $messages = [];
+    private string $lang = self::LANGUAGE;
     private array $errors = [];
     private array $validatedData = [];
 
@@ -32,11 +45,15 @@ class Validator extends RulesMaped
      * @param array $messages Validation rules messages to apply when failed.
      */
     public function __construct(
-        private array $data,
-        private array $rules,
-        private array $messages = [],
-        private string $lang = self::LANGUAGE,
+        array $data,
+        array $rules,
+        array $messages = [],
+        string $lang = self::LANGUAGE
     ) {
+        $this->data = $data;
+        $this->rules = $rules;
+        $this->messages = $messages;
+        $this->lang = $lang;
         LangManager::$lang = $this->lang;
         $this->validateConstructorInputs();
         $this->validate();
@@ -68,7 +85,7 @@ class Validator extends RulesMaped
     protected function resolveRuleClass($ruleName): string
     {
         if (is_a($ruleName, RuleInterface::class, true)) {
-            return $ruleName::class;
+            return get_class($ruleName);
         }
 
         return $this->getRule($ruleName);
@@ -91,7 +108,7 @@ class Validator extends RulesMaped
     protected function validate()
     {
         foreach ($this->rules as $field => $fieldRules) {
-            if (str_contains($field, '*')) {
+            if (strpos($field, '*') !== false) {
                 $this->applyRulesToWildcardField($field, $fieldRules);
             } else {
                 $this->applyRulesToField($field, $fieldRules);
@@ -152,9 +169,9 @@ class Validator extends RulesMaped
      * Apply rules to fields that use a wildcard (*) in their path.
      *
      * @param string $wildcardField Field name containing a wildcard.
-     * @param mixed $fieldRules Rules to apply to the matched paths(array, string, or RuleInterface).
+     * @param mixed[]|RuleInterface|string $fieldRules Rules to apply to the matched paths(array, string, or RuleInterface).
      */
-    protected function applyRulesToWildcardField(string $wildcardField, array|string|RuleInterface $fieldRules)
+    protected function applyRulesToWildcardField(string $wildcardField, $fieldRules)
     {
         $paths = $this->resolveWildcardPaths($this->data, explode('.', $wildcardField));
         if (empty($paths)) {
@@ -171,9 +188,9 @@ class Validator extends RulesMaped
      * Apply validation rules to a specific field.
      *
      * @param string $field The field name to validate.
-     * @param mixed $fieldRules The rules to apply (array, string, or RuleInterface).
+     * @param mixed[]|RuleInterface|string $fieldRules The rules to apply (array, string, or RuleInterface).
      */
-    protected function applyRulesToField(string $field, array|string|RuleInterface $fieldRules): void
+    protected function applyRulesToField(string $field, $fieldRules): void
     {
         $rulesArray = $this->resolveRules($fieldRules);
 
@@ -196,7 +213,7 @@ class Validator extends RulesMaped
      *
      * @return RuleInterface[]
      */
-    private function resolveRules(string|array|RuleInterface $rules): array
+    private function resolveRules($rules): array
     {
         if (is_string($rules)) {
             $rules = explode('|', $rules);
@@ -206,13 +223,14 @@ class Validator extends RulesMaped
             $rules = [$rules];
         }
 
-        return array_map($this->resolveRule(...), $rules);
+        return array_map(\Closure::fromCallable([$this, 'resolveRule']), $rules);
     }
 
     /**
      * @throws ValidatorException
+     * @param RuleInterface|string $rule
      */
-    private function resolveRule(RuleInterface|string $rule): RuleInterface
+    private function resolveRule($rule): RuleInterface
     {
         if ($rule instanceof RuleInterface) {
             return $rule;
@@ -221,7 +239,7 @@ class Validator extends RulesMaped
         [$ruleName, $parameters] = $this->parseRule($rule);
         $ruleClass = $this->resolveRuleClass($ruleName);
 
-        return new ($ruleClass)($parameters);
+        return new $ruleClass($parameters);
     }
 
 

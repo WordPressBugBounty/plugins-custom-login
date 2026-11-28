@@ -64,7 +64,7 @@ class LicenseManager extends AbstractLicenceManager implements WpHooksInterface
     /**
      * @var string
      */
-    public const VERSION = '2.3.0';
+    public const VERSION = '2.3.3';
 
     public function addHooks(): void
     {

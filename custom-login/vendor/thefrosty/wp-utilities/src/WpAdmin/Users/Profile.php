@@ -4,12 +4,13 @@ declare(strict_types=1);
 
 namespace TheFrosty\WpUtilities\WpAdmin\Users;
 
-use TheFrosty\WpUtilities\Utils\View;
-use TheFrosty\WpUtilities\WpAdmin\Users\Models\UserMetaField;
 use TheFrosty\WpUtilities\Plugin\AbstractContainerProvider;
 use TheFrosty\WpUtilities\Plugin\HttpFoundationRequestInterface;
 use TheFrosty\WpUtilities\Plugin\HttpFoundationRequestTrait;
+use TheFrosty\WpUtilities\Utils\View;
 use TheFrosty\WpUtilities\Utils\Viewable;
+use TheFrosty\WpUtilities\WpAdmin\Users\Fields\Type;
+use TheFrosty\WpUtilities\WpAdmin\Users\Models\UserMetaField;
 use WP_User;
 use function apply_filters;
 use function array_filter;
@@ -18,6 +19,9 @@ use function current_user_can;
 use function do_action;
 use function esc_html__;
 use function get_user_meta;
+use function is_callable;
+use function is_scalar;
+use function sanitize_text_field;
 use function sprintf;
 use function update_user_meta;
 use function wp_get_current_user;
@@ -29,7 +33,8 @@ use function wp_get_current_user;
 class Profile extends AbstractContainerProvider implements HttpFoundationRequestInterface
 {
 
-    use HttpFoundationRequestTrait, Viewable;
+    use HttpFoundationRequestTrait;
+    use Viewable;
 
     /**
      * @var string
@@ -56,6 +61,7 @@ class Profile extends AbstractContainerProvider implements HttpFoundationRequest
         foreach (['edit', 'show'] as $prefix) {
             $this->addAction("{$prefix}_user_profile", [$this, 'userProfile']);
         }
+
         $this->addAction('personal_options_update', [$this, 'saveProfileFields']);
         $this->addAction('edit_user_profile_update', [$this, 'saveProfileFields']);
     }
@@ -116,11 +122,47 @@ class Profile extends AbstractContainerProvider implements HttpFoundationRequest
         }
 
         foreach ($fields as $field) {
-            if (!$request->has($field->getName())) {
+            // Fields hidden from the form (by their condition) must not be writable either.
+            if (self::isFieldHidden($field) || !$request->has($field->getName())) {
                 continue;
             }
+
+            $value = $request->all()[$field->getName()] ?? null;
+            if (!is_scalar($value)) {
+                continue;
+            }
+
             $prev_value = get_user_meta($user_id, $field->getName(), true);
-            update_user_meta($user_id, $field->getName(), $request->get($field->getName()), $prev_value);
+            $value = self::sanitizeFieldValue($field, (string)$value);
+            update_user_meta($user_id, $field->getName(), $value, $prev_value);
+        }
+    }
+
+    /**
+     * Is the field hidden from the current user? A field is hidden when its condition returns `true`.
+     * @param UserMetaField $field
+     * @return bool
+     */
+    public static function isFieldHidden(UserMetaField $field): bool
+    {
+        $condition = $field->getCondition();
+
+        return is_callable($condition) && $condition() === true;
+    }
+
+    /**
+     * Sanitize a submitted value based on the field type.
+     * @param UserMetaField $field
+     * @param string $value
+     * @return string
+     */
+    private static function sanitizeFieldValue(UserMetaField $field, string $value): string
+    {
+        switch ($field->getType()) {
+            case Type::CHECKBOX:
+                return $value === '1' ? '1' : 'off';
+            case Type::TEXT:
+                return sanitize_text_field($value);
         }
     }
 }

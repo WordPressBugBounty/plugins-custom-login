@@ -22,11 +22,17 @@ use Symfony\Component\HttpFoundation\Response;
  */
 final class ResponseFormatSame extends Constraint
 {
-    public function __construct(
-        private Request $request,
-        private ?string $format,
-        private readonly bool $verbose = true,
-    ) {
+    private Request $request;
+    private ?string $format;
+    /**
+     * @readonly
+     */
+    private bool $verbose = true;
+    public function __construct(Request $request, ?string $format, bool $verbose = true)
+    {
+        $this->request = $request;
+        $this->format = $format;
+        $this->verbose = $verbose;
     }
 
     public function toString(): string

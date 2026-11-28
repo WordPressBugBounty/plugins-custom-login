@@ -52,10 +52,10 @@ class RulesMaped
     /**
      * @param Rule|class-string<Rule> $rule
      */
-    protected static function getAlias(Rule|string $rule): ?string
+    protected static function getAlias($rule): ?string
     {
         if (!is_string($rule)) {
-            $rule = $rule::class;
+            $rule = get_class($rule);
         }
         $reversed = array_flip(self::$rules);
 

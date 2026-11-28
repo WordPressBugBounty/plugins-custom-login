@@ -16,10 +16,15 @@ use Symfony\Component\HttpFoundation\Response;
 
 final class ResponseStatusCodeSame extends Constraint
 {
-    public function __construct(
-        private int $statusCode,
-        private readonly bool $verbose = true,
-    ) {
+    private int $statusCode;
+    /**
+     * @readonly
+     */
+    private bool $verbose = true;
+    public function __construct(int $statusCode, bool $verbose = true)
+    {
+        $this->statusCode = $statusCode;
+        $this->verbose = $verbose;
     }
 
     public function toString(): string

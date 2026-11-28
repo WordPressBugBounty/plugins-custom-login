@@ -1,0 +1,73 @@
+<?php
+
+declare(strict_types=1);
+
+namespace DI\Definition;
+
+use Psr\Container\ContainerInterface;
+
+/**
+ * Definition of a value for dependency injection.
+ *
+ * @author Matthieu Napoli <matthieu@mnapoli.fr>
+ */
+class ValueDefinition implements Definition, SelfResolvingDefinition
+{
+    /**
+     * @var mixed
+     */
+    private $value;
+    /**
+     * Entry name.
+     */
+    private string $name = '';
+
+    /**
+     * @param mixed $value
+     */
+    public function __construct($value)
+    {
+        $this->value = $value;
+    }
+
+    public function getName() : string
+    {
+        return $this->name;
+    }
+
+    public function setName(string $name) : void
+    {
+        $this->name = $name;
+    }
+
+    /**
+     * @return mixed
+     */
+    public function getValue()
+    {
+        return $this->value;
+    }
+
+    /**
+     * @return mixed
+     */
+    public function resolve(ContainerInterface $container)
+    {
+        return $this->getValue();
+    }
+
+    public function isResolvable(ContainerInterface $container) : bool
+    {
+        return true;
+    }
+
+    public function replaceNestedDefinitions(callable $replacer) : void
+    {
+        // no nested definitions
+    }
+
+    public function __toString() : string
+    {
+        return sprintf('Value (%s)', var_export($this->value, true));
+    }
+}

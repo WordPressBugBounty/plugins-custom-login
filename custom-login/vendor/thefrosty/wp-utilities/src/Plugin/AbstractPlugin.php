@@ -19,6 +19,7 @@ use function sprintf;
  * Base plugin class.
  * phpcs:disable Squiz.Commenting.FunctionComment.MissingParamTag
  * @package TheFrosty\WpUtilities\Plugin
+ * @see \TheFrosty\WpUtilities\Tests\Plugin\AbstractPluginTest
  */
 abstract class AbstractPlugin implements PluginInterface
 {

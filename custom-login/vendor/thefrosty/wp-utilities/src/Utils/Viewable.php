@@ -1,4 +1,6 @@
-<?php declare(strict_types=1);
+<?php
+
+declare(strict_types=1);
 
 namespace TheFrosty\WpUtilities\Utils;
 
@@ -6,7 +8,6 @@ use Psr\Container\ContainerInterface;
 use RuntimeException;
 use TheFrosty\WpUtilities\Plugin\ContainerAwareTrait;
 use Throwable;
-use function get_class;
 use function method_exists;
 
 /**
@@ -26,6 +27,7 @@ trait Viewable
      * Get an instance of View.
      * @param string $id Identifier of the entry to look for.
      * @return View|null View object, null if
+     * @throws RuntimeException
      */
     public function getView(string $id): ?View
     {

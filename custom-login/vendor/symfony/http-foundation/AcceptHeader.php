@@ -107,7 +107,7 @@ class AcceptHeader
      *
      * @return $this
      */
-    public function add(AcceptHeaderItem $item): static
+    public function add(AcceptHeaderItem $item)
     {
         $this->items[$this->getCanonicalKey($item)] = $item;
         $this->sorted = false;
@@ -206,8 +206,8 @@ class AcceptHeader
         }
 
         // Ensure media vs. non-media consistency
-        $isQueryMedia = str_contains($queryValue, '/');
-        $isRangeMedia = str_contains($rangeValue, '/');
+        $isQueryMedia = strpos($queryValue, '/') !== false;
+        $isRangeMedia = strpos($rangeValue, '/') !== false;
 
         if ($isQueryMedia !== $isRangeMedia) {
             return false;
@@ -273,8 +273,8 @@ class AcceptHeader
 
         $paramCount = \count($this->getMediaParams($item));
 
-        $isQueryMedia = str_contains($queryValue, '/');
-        $isRangeMedia = str_contains($rangeValue, '/');
+        $isQueryMedia = strpos($queryValue, '/') !== false;
+        $isRangeMedia = strpos($rangeValue, '/') !== false;
 
         if (!$isQueryMedia && !$isRangeMedia) {
             return ('*' !== $rangeValue ? 2000 : 1000) + $paramCount;
@@ -282,11 +282,17 @@ class AcceptHeader
 
         [$rangeType, $rangeSubtype] = explode('/', $rangeValue, 2) + [1 => '*'];
 
-        $specificity = match (true) {
-            '*' !== $rangeSubtype => 3000, // Exact subtype (text/plain)
-            '*' !== $rangeType => 2000,    // Type wildcard (text/*)
-            default => 1000,               // Full wildcard (*/* or *)
-        };
+        switch (true) {
+            case '*' !== $rangeSubtype:
+                $specificity = 3000;
+                break;
+            case '*' !== $rangeType:
+                $specificity = 2000;
+                break;
+            default:
+                $specificity = 1000;
+                break;
+        }
 
         return $specificity + $paramCount;
     }

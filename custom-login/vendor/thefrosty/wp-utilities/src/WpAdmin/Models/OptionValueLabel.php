@@ -10,19 +10,24 @@ namespace TheFrosty\WpUtilities\WpAdmin\Models;
  */
 class OptionValueLabel
 {
-    public const KEY_LABEL = 'label';
-    public const KEY_VALUE = 'value';
-
     /**
-     * Option value.
-     * @var string $value
+     * @var string
+     * @readonly
      */
     private string $value;
     /**
-     * Option label (text).
-     * @var string $label
+     * @var string
+     * @readonly
      */
     private string $label;
+    /**
+     * @var string
+     */
+    public const KEY_LABEL = 'label';
+    /**
+     * @var string
+     */
+    public const KEY_VALUE = 'value';
 
     /**
      * OptionValueLabel constructor.
@@ -31,7 +36,13 @@ class OptionValueLabel
      */
     public function __construct(string $value, string $label)
     {
+        /**
+         * Option value.
+         */
         $this->value = $value;
+        /**
+         * Option label (text).
+         */
         $this->label = $label;
     }
 
@@ -55,7 +66,7 @@ class OptionValueLabel
 
     /**
      * Return an array of value/label keys and their values.
-     * @return array
+     * @return array<string, string>
      */
     public function toArray(): array
     {

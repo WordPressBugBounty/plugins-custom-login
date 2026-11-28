@@ -36,19 +36,25 @@ namespace Symfony\Component\HttpFoundation;
  */
 class EventStreamResponse extends StreamedResponse
 {
+    /**
+     * @var int|null
+     */
+    private ?int $retry = null;
     private ?int $lastRetry = null;
 
     /**
      * @param int|null $retry The number of milliseconds the client should wait
      *                        before reconnecting in case of network failure
      */
-    public function __construct(?callable $callback = null, int $status = 200, array $headers = [], private ?int $retry = null)
+    public function __construct(?callable $callback = null, int $status = 200, array $headers = [], ?int $retry = null)
     {
+        $this->retry = $retry;
         $headers += [
             'Connection' => 'keep-alive',
             'Content-Type' => 'text/event-stream',
             'Cache-Control' => 'private, no-cache, no-store, must-revalidate, max-age=0',
             'X-Accel-Buffering' => 'no',
+            'Incremental' => '?1',
             'Pragma' => 'no-cache',
             'Expires' => '0',
         ];
@@ -56,7 +62,10 @@ class EventStreamResponse extends StreamedResponse
         parent::__construct($callback, $status, $headers);
     }
 
-    public function setCallback(callable $callback): static
+    /**
+     * @return static
+     */
+    public function setCallback(callable $callback)
     {
         if ($this->callback) {
             return parent::setCallback($callback);
@@ -82,7 +91,7 @@ class EventStreamResponse extends StreamedResponse
      *
      * @return $this
      */
-    public function sendEvent(ServerEvent $event): static
+    public function sendEvent(ServerEvent $event)
     {
         if (($retry = $event->getRetry()) > 0) {
             $this->lastRetry = $retry;

@@ -4,13 +4,15 @@
 
 namespace Composer\Autoload;
 
-class ComposerStaticInitf62e2869c8a073942809daa8010715df
+class ComposerStaticInitd41f387f774ceab02f5c31f3fa2ac41b
 {
     public static $files = array (
         '6e3fae29631ef280660b3cdad06f25a8' => __DIR__ . '/..' . '/symfony/deprecation-contracts/function.php',
         '0e6d7bf4a5811bfa5cf40c5ccd6fae6a' => __DIR__ . '/..' . '/symfony/polyfill-mbstring/bootstrap.php',
         'd24932181e8483081b47b64b5b06065a' => __DIR__ . '/..' . '/oscarotero/env/src/env_function.php',
+        'd7b84b18862ca404853ecae4a88762f0' => __DIR__ . '/..' . '/yahnis-elsts/plugin-update-checker/load-v6p0.php',
         '1a20c8c8ad0daee464581b090741335b' => __DIR__ . '/..' . '/thefrosty/wp-utilities/src/functions.php',
+        'b33e3d135e5d9e47d845c576147bda89' => __DIR__ . '/..' . '/php-di/php-di/src/functions.php',
         'daae40667e0e805c1e3b33fa1d1fb32b' => __DIR__ . '/../..' . '/functions.php',
     );
 
@@ -28,7 +30,14 @@ class ComposerStaticInitf62e2869c8a073942809daa8010715df
         'P' =>
         array (
             'Psr\\Container\\' => 14,
-            'PostTypes\\' => 10,
+        ),
+        'L' =>
+        array (
+            'Laravel\\SerializableClosure\\' => 28,
+        ),
+        'I' =>
+        array (
+            'Invoker\\' => 8,
         ),
         'E' =>
         array (
@@ -38,6 +47,7 @@ class ComposerStaticInitf62e2869c8a073942809daa8010715df
         array (
             'Dwnload\\WpSettingsApi\\' => 22,
             'Dwnload\\EddSoftwareLicenseManager\\' => 34,
+            'DI\\' => 3,
         ),
         'C' =>
         array (
@@ -74,9 +84,13 @@ class ComposerStaticInitf62e2869c8a073942809daa8010715df
         array (
             0 => __DIR__ . '/..' . '/psr/container/src',
         ),
-        'PostTypes\\' =>
+        'Laravel\\SerializableClosure\\' =>
         array (
-            0 => __DIR__ . '/..' . '/jjgrainger/posttypes/src',
+            0 => __DIR__ . '/..' . '/laravel/serializable-closure/src',
+        ),
+        'Invoker\\' =>
+        array (
+            0 => __DIR__ . '/..' . '/php-di/invoker/src',
         ),
         'Env\\' =>
         array (
@@ -90,6 +104,10 @@ class ComposerStaticInitf62e2869c8a073942809daa8010715df
         array (
             0 => __DIR__ . '/..' . '/dwnload/edd-software-license-manager/src',
         ),
+        'DI\\' =>
+        array (
+            0 => __DIR__ . '/..' . '/php-di/php-di/src',
+        ),
         'Composer\\Installers\\' =>
         array (
             0 => __DIR__ . '/..' . '/composer/installers/src/Composer/Installers',
@@ -101,16 +119,6 @@ class ComposerStaticInitf62e2869c8a073942809daa8010715df
         'Args\\' =>
         array (
             0 => __DIR__ . '/..' . '/johnbillion/args/src',
-        ),
-    );
-
-    public static $prefixesPsr0 = array (
-        'P' =>
-        array (
-            'Pimple' =>
-            array (
-                0 => __DIR__ . '/..' . '/pimple/pimple/src',
-            ),
         ),
     );
 
@@ -144,6 +152,8 @@ class ComposerStaticInitf62e2869c8a073942809daa8010715df
         'Args\\WP_Customize_Section' => __DIR__ . '/..' . '/johnbillion/args/src/WP_Customize_Section.php',
         'Args\\WP_Customize_Setting' => __DIR__ . '/..' . '/johnbillion/args/src/WP_Customize_Setting.php',
         'Args\\WP_Http' => __DIR__ . '/..' . '/johnbillion/args/src/WP_Http.php',
+        'Args\\WP_Icon_Collections_Registry' => __DIR__ . '/..' . '/johnbillion/args/src/WP_Icon_Collections_Registry.php',
+        'Args\\WP_Icons_Registry' => __DIR__ . '/..' . '/johnbillion/args/src/WP_Icons_Registry.php',
         'Args\\WP_Query' => __DIR__ . '/..' . '/johnbillion/args/src/WP_Query.php',
         'Args\\WP_Term_Query' => __DIR__ . '/..' . '/johnbillion/args/src/WP_Term_Query.php',
         'Args\\WP_User_Query' => __DIR__ . '/..' . '/johnbillion/args/src/WP_User_Query.php',
@@ -168,14 +178,20 @@ class ComposerStaticInitf62e2869c8a073942809daa8010715df
         'Args\\wp_dropdown_categories' => __DIR__ . '/..' . '/johnbillion/args/src/wp_dropdown_categories.php',
         'Args\\wp_dropdown_languages' => __DIR__ . '/..' . '/johnbillion/args/src/wp_dropdown_languages.php',
         'Args\\wp_generate_tag_cloud' => __DIR__ . '/..' . '/johnbillion/args/src/wp_generate_tag_cloud.php',
+        'Args\\wp_get_abilities' => __DIR__ . '/..' . '/johnbillion/args/src/wp_get_abilities.php',
+        'Args\\wp_get_icon' => __DIR__ . '/..' . '/johnbillion/args/src/wp_get_icon.php',
         'Args\\wp_get_nav_menus' => __DIR__ . '/..' . '/johnbillion/args/src/wp_get_nav_menus.php',
         'Args\\wp_get_object_terms' => __DIR__ . '/..' . '/johnbillion/args/src/wp_get_object_terms.php',
+        'Args\\wp_get_toggletip' => __DIR__ . '/..' . '/johnbillion/args/src/wp_get_toggletip.php',
+        'Args\\wp_get_tooltip' => __DIR__ . '/..' . '/johnbillion/args/src/wp_get_tooltip.php',
         'Args\\wp_insert_post' => __DIR__ . '/..' . '/johnbillion/args/src/wp_insert_post.php',
         'Args\\wp_insert_term' => __DIR__ . '/..' . '/johnbillion/args/src/wp_insert_term.php',
         'Args\\wp_insert_user' => __DIR__ . '/..' . '/johnbillion/args/src/wp_insert_user.php',
         'Args\\wp_nav_menu' => __DIR__ . '/..' . '/johnbillion/args/src/wp_nav_menu.php',
         'Args\\wp_register_ability' => __DIR__ . '/..' . '/johnbillion/args/src/wp_register_ability.php',
         'Args\\wp_register_ability_category' => __DIR__ . '/..' . '/johnbillion/args/src/wp_register_ability_category.php',
+        'Args\\wp_register_icon' => __DIR__ . '/..' . '/johnbillion/args/src/wp_register_icon.php',
+        'Args\\wp_register_icon_collection' => __DIR__ . '/..' . '/johnbillion/args/src/wp_register_icon_collection.php',
         'Args\\wp_remote_get' => __DIR__ . '/..' . '/johnbillion/args/src/wp_remote_get.php',
         'Args\\wp_remote_head' => __DIR__ . '/..' . '/johnbillion/args/src/wp_remote_head.php',
         'Args\\wp_remote_post' => __DIR__ . '/..' . '/johnbillion/args/src/wp_remote_post.php',
@@ -322,6 +338,66 @@ class ComposerStaticInitf62e2869c8a073942809daa8010715df
         'Composer\\Installers\\YawikInstaller' => __DIR__ . '/..' . '/composer/installers/src/Composer/Installers/YawikInstaller.php',
         'Composer\\Installers\\ZendInstaller' => __DIR__ . '/..' . '/composer/installers/src/Composer/Installers/ZendInstaller.php',
         'Composer\\Installers\\ZikulaInstaller' => __DIR__ . '/..' . '/composer/installers/src/Composer/Installers/ZikulaInstaller.php',
+        'DI\\Attribute\\Inject' => __DIR__ . '/..' . '/php-di/php-di/src/Attribute/Inject.php',
+        'DI\\Attribute\\Injectable' => __DIR__ . '/..' . '/php-di/php-di/src/Attribute/Injectable.php',
+        'DI\\CompiledContainer' => __DIR__ . '/..' . '/php-di/php-di/src/CompiledContainer.php',
+        'DI\\Compiler\\Compiler' => __DIR__ . '/..' . '/php-di/php-di/src/Compiler/Compiler.php',
+        'DI\\Compiler\\ObjectCreationCompiler' => __DIR__ . '/..' . '/php-di/php-di/src/Compiler/ObjectCreationCompiler.php',
+        'DI\\Compiler\\RequestedEntryHolder' => __DIR__ . '/..' . '/php-di/php-di/src/Compiler/RequestedEntryHolder.php',
+        'DI\\Container' => __DIR__ . '/..' . '/php-di/php-di/src/Container.php',
+        'DI\\ContainerBuilder' => __DIR__ . '/..' . '/php-di/php-di/src/ContainerBuilder.php',
+        'DI\\Definition\\ArrayDefinition' => __DIR__ . '/..' . '/php-di/php-di/src/Definition/ArrayDefinition.php',
+        'DI\\Definition\\ArrayDefinitionExtension' => __DIR__ . '/..' . '/php-di/php-di/src/Definition/ArrayDefinitionExtension.php',
+        'DI\\Definition\\AutowireDefinition' => __DIR__ . '/..' . '/php-di/php-di/src/Definition/AutowireDefinition.php',
+        'DI\\Definition\\DecoratorDefinition' => __DIR__ . '/..' . '/php-di/php-di/src/Definition/DecoratorDefinition.php',
+        'DI\\Definition\\Definition' => __DIR__ . '/..' . '/php-di/php-di/src/Definition/Definition.php',
+        'DI\\Definition\\Dumper\\ObjectDefinitionDumper' => __DIR__ . '/..' . '/php-di/php-di/src/Definition/Dumper/ObjectDefinitionDumper.php',
+        'DI\\Definition\\EnvironmentVariableDefinition' => __DIR__ . '/..' . '/php-di/php-di/src/Definition/EnvironmentVariableDefinition.php',
+        'DI\\Definition\\Exception\\InvalidAttribute' => __DIR__ . '/..' . '/php-di/php-di/src/Definition/Exception/InvalidAttribute.php',
+        'DI\\Definition\\Exception\\InvalidDefinition' => __DIR__ . '/..' . '/php-di/php-di/src/Definition/Exception/InvalidDefinition.php',
+        'DI\\Definition\\ExtendsPreviousDefinition' => __DIR__ . '/..' . '/php-di/php-di/src/Definition/ExtendsPreviousDefinition.php',
+        'DI\\Definition\\FactoryDefinition' => __DIR__ . '/..' . '/php-di/php-di/src/Definition/FactoryDefinition.php',
+        'DI\\Definition\\Helper\\AutowireDefinitionHelper' => __DIR__ . '/..' . '/php-di/php-di/src/Definition/Helper/AutowireDefinitionHelper.php',
+        'DI\\Definition\\Helper\\CreateDefinitionHelper' => __DIR__ . '/..' . '/php-di/php-di/src/Definition/Helper/CreateDefinitionHelper.php',
+        'DI\\Definition\\Helper\\DefinitionHelper' => __DIR__ . '/..' . '/php-di/php-di/src/Definition/Helper/DefinitionHelper.php',
+        'DI\\Definition\\Helper\\FactoryDefinitionHelper' => __DIR__ . '/..' . '/php-di/php-di/src/Definition/Helper/FactoryDefinitionHelper.php',
+        'DI\\Definition\\InstanceDefinition' => __DIR__ . '/..' . '/php-di/php-di/src/Definition/InstanceDefinition.php',
+        'DI\\Definition\\ObjectDefinition' => __DIR__ . '/..' . '/php-di/php-di/src/Definition/ObjectDefinition.php',
+        'DI\\Definition\\ObjectDefinition\\MethodInjection' => __DIR__ . '/..' . '/php-di/php-di/src/Definition/ObjectDefinition/MethodInjection.php',
+        'DI\\Definition\\ObjectDefinition\\PropertyInjection' => __DIR__ . '/..' . '/php-di/php-di/src/Definition/ObjectDefinition/PropertyInjection.php',
+        'DI\\Definition\\Reference' => __DIR__ . '/..' . '/php-di/php-di/src/Definition/Reference.php',
+        'DI\\Definition\\Resolver\\ArrayResolver' => __DIR__ . '/..' . '/php-di/php-di/src/Definition/Resolver/ArrayResolver.php',
+        'DI\\Definition\\Resolver\\DecoratorResolver' => __DIR__ . '/..' . '/php-di/php-di/src/Definition/Resolver/DecoratorResolver.php',
+        'DI\\Definition\\Resolver\\DefinitionResolver' => __DIR__ . '/..' . '/php-di/php-di/src/Definition/Resolver/DefinitionResolver.php',
+        'DI\\Definition\\Resolver\\EnvironmentVariableResolver' => __DIR__ . '/..' . '/php-di/php-di/src/Definition/Resolver/EnvironmentVariableResolver.php',
+        'DI\\Definition\\Resolver\\FactoryResolver' => __DIR__ . '/..' . '/php-di/php-di/src/Definition/Resolver/FactoryResolver.php',
+        'DI\\Definition\\Resolver\\InstanceInjector' => __DIR__ . '/..' . '/php-di/php-di/src/Definition/Resolver/InstanceInjector.php',
+        'DI\\Definition\\Resolver\\ObjectCreator' => __DIR__ . '/..' . '/php-di/php-di/src/Definition/Resolver/ObjectCreator.php',
+        'DI\\Definition\\Resolver\\ParameterResolver' => __DIR__ . '/..' . '/php-di/php-di/src/Definition/Resolver/ParameterResolver.php',
+        'DI\\Definition\\Resolver\\ResolverDispatcher' => __DIR__ . '/..' . '/php-di/php-di/src/Definition/Resolver/ResolverDispatcher.php',
+        'DI\\Definition\\SelfResolvingDefinition' => __DIR__ . '/..' . '/php-di/php-di/src/Definition/SelfResolvingDefinition.php',
+        'DI\\Definition\\Source\\AttributeBasedAutowiring' => __DIR__ . '/..' . '/php-di/php-di/src/Definition/Source/AttributeBasedAutowiring.php',
+        'DI\\Definition\\Source\\Autowiring' => __DIR__ . '/..' . '/php-di/php-di/src/Definition/Source/Autowiring.php',
+        'DI\\Definition\\Source\\DefinitionArray' => __DIR__ . '/..' . '/php-di/php-di/src/Definition/Source/DefinitionArray.php',
+        'DI\\Definition\\Source\\DefinitionFile' => __DIR__ . '/..' . '/php-di/php-di/src/Definition/Source/DefinitionFile.php',
+        'DI\\Definition\\Source\\DefinitionNormalizer' => __DIR__ . '/..' . '/php-di/php-di/src/Definition/Source/DefinitionNormalizer.php',
+        'DI\\Definition\\Source\\DefinitionSource' => __DIR__ . '/..' . '/php-di/php-di/src/Definition/Source/DefinitionSource.php',
+        'DI\\Definition\\Source\\MutableDefinitionSource' => __DIR__ . '/..' . '/php-di/php-di/src/Definition/Source/MutableDefinitionSource.php',
+        'DI\\Definition\\Source\\NoAutowiring' => __DIR__ . '/..' . '/php-di/php-di/src/Definition/Source/NoAutowiring.php',
+        'DI\\Definition\\Source\\ReflectionBasedAutowiring' => __DIR__ . '/..' . '/php-di/php-di/src/Definition/Source/ReflectionBasedAutowiring.php',
+        'DI\\Definition\\Source\\SourceCache' => __DIR__ . '/..' . '/php-di/php-di/src/Definition/Source/SourceCache.php',
+        'DI\\Definition\\Source\\SourceChain' => __DIR__ . '/..' . '/php-di/php-di/src/Definition/Source/SourceChain.php',
+        'DI\\Definition\\StringDefinition' => __DIR__ . '/..' . '/php-di/php-di/src/Definition/StringDefinition.php',
+        'DI\\Definition\\ValueDefinition' => __DIR__ . '/..' . '/php-di/php-di/src/Definition/ValueDefinition.php',
+        'DI\\DependencyException' => __DIR__ . '/..' . '/php-di/php-di/src/DependencyException.php',
+        'DI\\FactoryInterface' => __DIR__ . '/..' . '/php-di/php-di/src/FactoryInterface.php',
+        'DI\\Factory\\RequestedEntry' => __DIR__ . '/..' . '/php-di/php-di/src/Factory/RequestedEntry.php',
+        'DI\\Invoker\\DefinitionParameterResolver' => __DIR__ . '/..' . '/php-di/php-di/src/Invoker/DefinitionParameterResolver.php',
+        'DI\\Invoker\\FactoryParameterResolver' => __DIR__ . '/..' . '/php-di/php-di/src/Invoker/FactoryParameterResolver.php',
+        'DI\\NotFoundException' => __DIR__ . '/..' . '/php-di/php-di/src/NotFoundException.php',
+        'DI\\Proxy\\NativeProxyFactory' => __DIR__ . '/..' . '/php-di/php-di/src/Proxy/NativeProxyFactory.php',
+        'DI\\Proxy\\ProxyFactory' => __DIR__ . '/..' . '/php-di/php-di/src/Proxy/ProxyFactory.php',
+        'DI\\Proxy\\ProxyFactoryInterface' => __DIR__ . '/..' . '/php-di/php-di/src/Proxy/ProxyFactoryInterface.php',
         'Dwnload\\EddSoftwareLicenseManager\\Edd\\AbstractLicenceManager' => __DIR__ . '/..' . '/dwnload/edd-software-license-manager/src/Edd/AbstractLicenceManager.php',
         'Dwnload\\EddSoftwareLicenseManager\\Edd\\License' => __DIR__ . '/..' . '/dwnload/edd-software-license-manager/src/Edd/License.php',
         'Dwnload\\EddSoftwareLicenseManager\\Edd\\LicenseManager' => __DIR__ . '/..' . '/dwnload/edd-software-license-manager/src/Edd/LicenseManager.php',
@@ -334,11 +410,13 @@ class ComposerStaticInitf62e2869c8a073942809daa8010715df
         'Dwnload\\WpSettingsApi\\ActionHookName' => __DIR__ . '/..' . '/dwnload/wp-settings-api/src/ActionHookName.php',
         'Dwnload\\WpSettingsApi\\Admin\\AdminSettingsPage' => __DIR__ . '/..' . '/dwnload/wp-settings-api/src/Admin/AdminSettingsPage.php',
         'Dwnload\\WpSettingsApi\\Admin\\MenuPageSlug' => __DIR__ . '/..' . '/dwnload/wp-settings-api/src/Admin/MenuPageSlug.php',
+        'Dwnload\\WpSettingsApi\\Api\\AssetIntegrity' => __DIR__ . '/..' . '/dwnload/wp-settings-api/src/Api/AssetIntegrity.php',
         'Dwnload\\WpSettingsApi\\Api\\LocalizeScripts' => __DIR__ . '/..' . '/dwnload/wp-settings-api/src/Api/LocalizeScripts.php',
         'Dwnload\\WpSettingsApi\\Api\\Options' => __DIR__ . '/..' . '/dwnload/wp-settings-api/src/Api/Options.php',
         'Dwnload\\WpSettingsApi\\Api\\PluginSettings' => __DIR__ . '/..' . '/dwnload/wp-settings-api/src/Api/PluginSettings.php',
         'Dwnload\\WpSettingsApi\\Api\\Sanitize' => __DIR__ . '/..' . '/dwnload/wp-settings-api/src/Api/Sanitize.php',
         'Dwnload\\WpSettingsApi\\Api\\Script' => __DIR__ . '/..' . '/dwnload/wp-settings-api/src/Api/Script.php',
+        'Dwnload\\WpSettingsApi\\Api\\SecretsApi' => __DIR__ . '/..' . '/dwnload/wp-settings-api/src/Api/SecretsApi.php',
         'Dwnload\\WpSettingsApi\\Api\\SettingField' => __DIR__ . '/..' . '/dwnload/wp-settings-api/src/Api/SettingField.php',
         'Dwnload\\WpSettingsApi\\Api\\SettingSection' => __DIR__ . '/..' . '/dwnload/wp-settings-api/src/Api/SettingSection.php',
         'Dwnload\\WpSettingsApi\\Api\\Style' => __DIR__ . '/..' . '/dwnload/wp-settings-api/src/Api/Style.php',
@@ -349,29 +427,34 @@ class ComposerStaticInitf62e2869c8a073942809daa8010715df
         'Dwnload\\WpSettingsApi\\TemplateLoader' => __DIR__ . '/..' . '/dwnload/wp-settings-api/src/TemplateLoader.php',
         'Dwnload\\WpSettingsApi\\WpSettingsApi' => __DIR__ . '/..' . '/dwnload/wp-settings-api/src/WpSettingsApi.php',
         'Env\\Env' => __DIR__ . '/..' . '/oscarotero/env/src/Env.php',
-        'Pimple\\Container' => __DIR__ . '/..' . '/pimple/pimple/src/Pimple/Container.php',
-        'Pimple\\Exception\\ExpectedInvokableException' => __DIR__ . '/..' . '/pimple/pimple/src/Pimple/Exception/ExpectedInvokableException.php',
-        'Pimple\\Exception\\FrozenServiceException' => __DIR__ . '/..' . '/pimple/pimple/src/Pimple/Exception/FrozenServiceException.php',
-        'Pimple\\Exception\\InvalidServiceIdentifierException' => __DIR__ . '/..' . '/pimple/pimple/src/Pimple/Exception/InvalidServiceIdentifierException.php',
-        'Pimple\\Exception\\UnknownIdentifierException' => __DIR__ . '/..' . '/pimple/pimple/src/Pimple/Exception/UnknownIdentifierException.php',
-        'Pimple\\Psr11\\Container' => __DIR__ . '/..' . '/pimple/pimple/src/Pimple/Psr11/Container.php',
-        'Pimple\\Psr11\\ServiceLocator' => __DIR__ . '/..' . '/pimple/pimple/src/Pimple/Psr11/ServiceLocator.php',
-        'Pimple\\ServiceIterator' => __DIR__ . '/..' . '/pimple/pimple/src/Pimple/ServiceIterator.php',
-        'Pimple\\ServiceProviderInterface' => __DIR__ . '/..' . '/pimple/pimple/src/Pimple/ServiceProviderInterface.php',
-        'Pimple\\Tests\\Fixtures\\Invokable' => __DIR__ . '/..' . '/pimple/pimple/src/Pimple/Tests/Fixtures/Invokable.php',
-        'Pimple\\Tests\\Fixtures\\NonInvokable' => __DIR__ . '/..' . '/pimple/pimple/src/Pimple/Tests/Fixtures/NonInvokable.php',
-        'Pimple\\Tests\\Fixtures\\PimpleServiceProvider' => __DIR__ . '/..' . '/pimple/pimple/src/Pimple/Tests/Fixtures/PimpleServiceProvider.php',
-        'Pimple\\Tests\\Fixtures\\Service' => __DIR__ . '/..' . '/pimple/pimple/src/Pimple/Tests/Fixtures/Service.php',
-        'Pimple\\Tests\\PimpleServiceProviderInterfaceTest' => __DIR__ . '/..' . '/pimple/pimple/src/Pimple/Tests/PimpleServiceProviderInterfaceTest.php',
-        'Pimple\\Tests\\PimpleTest' => __DIR__ . '/..' . '/pimple/pimple/src/Pimple/Tests/PimpleTest.php',
-        'Pimple\\Tests\\Psr11\\ContainerTest' => __DIR__ . '/..' . '/pimple/pimple/src/Pimple/Tests/Psr11/ContainerTest.php',
-        'Pimple\\Tests\\Psr11\\ServiceLocatorTest' => __DIR__ . '/..' . '/pimple/pimple/src/Pimple/Tests/Psr11/ServiceLocatorTest.php',
-        'Pimple\\Tests\\ServiceIteratorTest' => __DIR__ . '/..' . '/pimple/pimple/src/Pimple/Tests/ServiceIteratorTest.php',
-        'PostTypes\\Columns' => __DIR__ . '/..' . '/jjgrainger/posttypes/src/Columns.php',
-        'PostTypes\\PostType' => __DIR__ . '/..' . '/jjgrainger/posttypes/src/PostType.php',
-        'PostTypes\\Registrars\\PostTypeRegistrar' => __DIR__ . '/..' . '/jjgrainger/posttypes/src/Registrars/PostTypeRegistrar.php',
-        'PostTypes\\Registrars\\TaxonomyRegistrar' => __DIR__ . '/..' . '/jjgrainger/posttypes/src/Registrars/TaxonomyRegistrar.php',
-        'PostTypes\\Taxonomy' => __DIR__ . '/..' . '/jjgrainger/posttypes/src/Taxonomy.php',
+        'Invoker\\CallableResolver' => __DIR__ . '/..' . '/php-di/invoker/src/CallableResolver.php',
+        'Invoker\\Exception\\InvocationException' => __DIR__ . '/..' . '/php-di/invoker/src/Exception/InvocationException.php',
+        'Invoker\\Exception\\NotCallableException' => __DIR__ . '/..' . '/php-di/invoker/src/Exception/NotCallableException.php',
+        'Invoker\\Exception\\NotEnoughParametersException' => __DIR__ . '/..' . '/php-di/invoker/src/Exception/NotEnoughParametersException.php',
+        'Invoker\\Invoker' => __DIR__ . '/..' . '/php-di/invoker/src/Invoker.php',
+        'Invoker\\InvokerInterface' => __DIR__ . '/..' . '/php-di/invoker/src/InvokerInterface.php',
+        'Invoker\\ParameterResolver\\AssociativeArrayResolver' => __DIR__ . '/..' . '/php-di/invoker/src/ParameterResolver/AssociativeArrayResolver.php',
+        'Invoker\\ParameterResolver\\Container\\ParameterNameContainerResolver' => __DIR__ . '/..' . '/php-di/invoker/src/ParameterResolver/Container/ParameterNameContainerResolver.php',
+        'Invoker\\ParameterResolver\\Container\\TypeHintContainerResolver' => __DIR__ . '/..' . '/php-di/invoker/src/ParameterResolver/Container/TypeHintContainerResolver.php',
+        'Invoker\\ParameterResolver\\DefaultValueResolver' => __DIR__ . '/..' . '/php-di/invoker/src/ParameterResolver/DefaultValueResolver.php',
+        'Invoker\\ParameterResolver\\NumericArrayResolver' => __DIR__ . '/..' . '/php-di/invoker/src/ParameterResolver/NumericArrayResolver.php',
+        'Invoker\\ParameterResolver\\ParameterResolver' => __DIR__ . '/..' . '/php-di/invoker/src/ParameterResolver/ParameterResolver.php',
+        'Invoker\\ParameterResolver\\ResolverChain' => __DIR__ . '/..' . '/php-di/invoker/src/ParameterResolver/ResolverChain.php',
+        'Invoker\\ParameterResolver\\TypeHintResolver' => __DIR__ . '/..' . '/php-di/invoker/src/ParameterResolver/TypeHintResolver.php',
+        'Invoker\\Reflection\\CallableReflection' => __DIR__ . '/..' . '/php-di/invoker/src/Reflection/CallableReflection.php',
+        'Laravel\\SerializableClosure\\Contracts\\Serializable' => __DIR__ . '/..' . '/laravel/serializable-closure/src/Contracts/Serializable.php',
+        'Laravel\\SerializableClosure\\Contracts\\Signer' => __DIR__ . '/..' . '/laravel/serializable-closure/src/Contracts/Signer.php',
+        'Laravel\\SerializableClosure\\Exceptions\\InvalidSignatureException' => __DIR__ . '/..' . '/laravel/serializable-closure/src/Exceptions/InvalidSignatureException.php',
+        'Laravel\\SerializableClosure\\Exceptions\\MissingSecretKeyException' => __DIR__ . '/..' . '/laravel/serializable-closure/src/Exceptions/MissingSecretKeyException.php',
+        'Laravel\\SerializableClosure\\SerializableClosure' => __DIR__ . '/..' . '/laravel/serializable-closure/src/SerializableClosure.php',
+        'Laravel\\SerializableClosure\\Serializers\\Native' => __DIR__ . '/..' . '/laravel/serializable-closure/src/Serializers/Native.php',
+        'Laravel\\SerializableClosure\\Serializers\\Signed' => __DIR__ . '/..' . '/laravel/serializable-closure/src/Serializers/Signed.php',
+        'Laravel\\SerializableClosure\\Signers\\Hmac' => __DIR__ . '/..' . '/laravel/serializable-closure/src/Signers/Hmac.php',
+        'Laravel\\SerializableClosure\\Support\\ClosureScope' => __DIR__ . '/..' . '/laravel/serializable-closure/src/Support/ClosureScope.php',
+        'Laravel\\SerializableClosure\\Support\\ClosureStream' => __DIR__ . '/..' . '/laravel/serializable-closure/src/Support/ClosureStream.php',
+        'Laravel\\SerializableClosure\\Support\\ReflectionClosure' => __DIR__ . '/..' . '/laravel/serializable-closure/src/Support/ReflectionClosure.php',
+        'Laravel\\SerializableClosure\\Support\\SelfReference' => __DIR__ . '/..' . '/laravel/serializable-closure/src/Support/SelfReference.php',
+        'Laravel\\SerializableClosure\\UnsignedSerializableClosure' => __DIR__ . '/..' . '/laravel/serializable-closure/src/UnsignedSerializableClosure.php',
         'Psr\\Container\\ContainerExceptionInterface' => __DIR__ . '/..' . '/psr/container/src/ContainerExceptionInterface.php',
         'Psr\\Container\\ContainerInterface' => __DIR__ . '/..' . '/psr/container/src/ContainerInterface.php',
         'Psr\\Container\\NotFoundExceptionInterface' => __DIR__ . '/..' . '/psr/container/src/NotFoundExceptionInterface.php',
@@ -488,6 +571,7 @@ class ComposerStaticInitf62e2869c8a073942809daa8010715df
         'Symfony\\Component\\HttpFoundation\\Test\\Constraint\\ResponseIsSuccessful' => __DIR__ . '/..' . '/symfony/http-foundation/Test/Constraint/ResponseIsSuccessful.php',
         'Symfony\\Component\\HttpFoundation\\Test\\Constraint\\ResponseIsUnprocessable' => __DIR__ . '/..' . '/symfony/http-foundation/Test/Constraint/ResponseIsUnprocessable.php',
         'Symfony\\Component\\HttpFoundation\\Test\\Constraint\\ResponseStatusCodeSame' => __DIR__ . '/..' . '/symfony/http-foundation/Test/Constraint/ResponseStatusCodeSame.php',
+        'Symfony\\Component\\HttpFoundation\\Test\\Constraint\\SessionHasFlashMessage' => __DIR__ . '/..' . '/symfony/http-foundation/Test/Constraint/SessionHasFlashMessage.php',
         'Symfony\\Component\\HttpFoundation\\UriSigner' => __DIR__ . '/..' . '/symfony/http-foundation/UriSigner.php',
         'Symfony\\Component\\HttpFoundation\\UrlHelper' => __DIR__ . '/..' . '/symfony/http-foundation/UrlHelper.php',
         'Symfony\\Polyfill\\Mbstring\\Mbstring' => __DIR__ . '/..' . '/symfony/polyfill-mbstring/Mbstring.php',
@@ -502,6 +586,7 @@ class ComposerStaticInitf62e2869c8a073942809daa8010715df
         'TheFrosty\\CustomLogin\\Settings\\ImportExport' => __DIR__ . '/../..' . '/src/Settings/ImportExport.php',
         'TheFrosty\\CustomLogin\\Settings\\OptionKey' => __DIR__ . '/../..' . '/src/Settings/OptionKey.php',
         'TheFrosty\\CustomLogin\\Settings\\OptionValue' => __DIR__ . '/../..' . '/src/Settings/OptionValue.php',
+        'TheFrosty\\CustomLogin\\Settings\\Sanitize' => __DIR__ . '/../..' . '/src/Settings/Sanitize.php',
         'TheFrosty\\CustomLogin\\Settings\\Settings' => __DIR__ . '/../..' . '/src/Settings/Settings.php',
         'TheFrosty\\CustomLogin\\WpAdmin\\Dashboard' => __DIR__ . '/../..' . '/src/WpAdmin/Dashboard.php',
         'TheFrosty\\CustomLogin\\WpAdmin\\Extensions' => __DIR__ . '/../..' . '/src/WpAdmin/Extensions.php',
@@ -524,11 +609,17 @@ class ComposerStaticInitf62e2869c8a073942809daa8010715df
         'TheFrosty\\WpUtilities\\Api\\TransientsTrait' => __DIR__ . '/..' . '/thefrosty/wp-utilities/src/Api/TransientsTrait.php',
         'TheFrosty\\WpUtilities\\Api\\ValidationRules\\IsArray' => __DIR__ . '/..' . '/thefrosty/wp-utilities/src/Api/ValidationRules/IsArray.php',
         'TheFrosty\\WpUtilities\\Api\\ValidationRules\\IsCallable' => __DIR__ . '/..' . '/thefrosty/wp-utilities/src/Api/ValidationRules/IsCallable.php',
+        'TheFrosty\\WpUtilities\\Api\\ValidationRules\\IsInstanceOf' => __DIR__ . '/..' . '/thefrosty/wp-utilities/src/Api/ValidationRules/IsInstanceOf.php',
         'TheFrosty\\WpUtilities\\Api\\WpCacheTrait' => __DIR__ . '/..' . '/thefrosty/wp-utilities/src/Api/WpCacheTrait.php',
         'TheFrosty\\WpUtilities\\Api\\WpQueryTrait' => __DIR__ . '/..' . '/thefrosty/wp-utilities/src/Api/WpQueryTrait.php',
         'TheFrosty\\WpUtilities\\Api\\WpRemote' => __DIR__ . '/..' . '/thefrosty/wp-utilities/src/Api/WpRemote.php',
+        'TheFrosty\\WpUtilities\\Exceptions\\DidActionException' => __DIR__ . '/..' . '/thefrosty/wp-utilities/src/Exceptions/DidActionException.php',
         'TheFrosty\\WpUtilities\\Exceptions\\Exception' => __DIR__ . '/..' . '/thefrosty/wp-utilities/src/Exceptions/Exception.php',
         'TheFrosty\\WpUtilities\\Exceptions\\TerminationException' => __DIR__ . '/..' . '/thefrosty/wp-utilities/src/Exceptions/TerminationException.php',
+        'TheFrosty\\WpUtilities\\Integration\\CarbonFields\\AbstractCarbonFields' => __DIR__ . '/..' . '/thefrosty/wp-utilities/src/Integration/CarbonFields/AbstractCarbonFields.php',
+        'TheFrosty\\WpUtilities\\Integration\\CarbonFields\\FieldsFactory' => __DIR__ . '/..' . '/thefrosty/wp-utilities/src/Integration/CarbonFields/FieldsFactory.php',
+        'TheFrosty\\WpUtilities\\Integration\\CarbonFields\\FieldsInterface' => __DIR__ . '/..' . '/thefrosty/wp-utilities/src/Integration/CarbonFields/FieldsInterface.php',
+        'TheFrosty\\WpUtilities\\Integration\\CarbonFields\\TypeInterface' => __DIR__ . '/..' . '/thefrosty/wp-utilities/src/Integration/CarbonFields/TypeInterface.php',
         'TheFrosty\\WpUtilities\\Models\\BaseModel' => __DIR__ . '/..' . '/thefrosty/wp-utilities/src/Models/BaseModel.php',
         'TheFrosty\\WpUtilities\\Models\\PageTemplate' => __DIR__ . '/..' . '/thefrosty/wp-utilities/src/Models/PageTemplate.php',
         'TheFrosty\\WpUtilities\\Models\\WpQuery\\QueryArgs' => __DIR__ . '/..' . '/thefrosty/wp-utilities/src/Models/WpQuery/QueryArgs.php',
@@ -538,9 +629,9 @@ class ComposerStaticInitf62e2869c8a073942809daa8010715df
         'TheFrosty\\WpUtilities\\Plugin\\AbstractPlugin' => __DIR__ . '/..' . '/thefrosty/wp-utilities/src/Plugin/AbstractPlugin.php',
         'TheFrosty\\WpUtilities\\Plugin\\AbstractSingletonProvider' => __DIR__ . '/..' . '/thefrosty/wp-utilities/src/Plugin/AbstractSingletonProvider.php',
         'TheFrosty\\WpUtilities\\Plugin\\Container' => __DIR__ . '/..' . '/thefrosty/wp-utilities/src/Plugin/Container.php',
-        'TheFrosty\\WpUtilities\\Plugin\\Container100' => __DIR__ . '/..' . '/thefrosty/wp-utilities/src/Plugin/Container100.php',
-        'TheFrosty\\WpUtilities\\Plugin\\Container110' => __DIR__ . '/..' . '/thefrosty/wp-utilities/src/Plugin/Container110.php',
         'TheFrosty\\WpUtilities\\Plugin\\ContainerAwareTrait' => __DIR__ . '/..' . '/thefrosty/wp-utilities/src/Plugin/ContainerAwareTrait.php',
+        'TheFrosty\\WpUtilities\\Plugin\\ContainerWriter' => __DIR__ . '/..' . '/thefrosty/wp-utilities/src/Plugin/ContainerWriter.php',
+        'TheFrosty\\WpUtilities\\Plugin\\DefaultServiceProvider' => __DIR__ . '/..' . '/thefrosty/wp-utilities/src/Plugin/DefaultServiceProvider.php',
         'TheFrosty\\WpUtilities\\Plugin\\HooksTrait' => __DIR__ . '/..' . '/thefrosty/wp-utilities/src/Plugin/HooksTrait.php',
         'TheFrosty\\WpUtilities\\Plugin\\HttpFoundationRequestInterface' => __DIR__ . '/..' . '/thefrosty/wp-utilities/src/Plugin/HttpFoundationRequestInterface.php',
         'TheFrosty\\WpUtilities\\Plugin\\HttpFoundationRequestTrait' => __DIR__ . '/..' . '/thefrosty/wp-utilities/src/Plugin/HttpFoundationRequestTrait.php',
@@ -551,6 +642,7 @@ class ComposerStaticInitf62e2869c8a073942809daa8010715df
         'TheFrosty\\WpUtilities\\Plugin\\PluginFactory' => __DIR__ . '/..' . '/thefrosty/wp-utilities/src/Plugin/PluginFactory.php',
         'TheFrosty\\WpUtilities\\Plugin\\PluginInterface' => __DIR__ . '/..' . '/thefrosty/wp-utilities/src/Plugin/PluginInterface.php',
         'TheFrosty\\WpUtilities\\Plugin\\Provider\\I18n' => __DIR__ . '/..' . '/thefrosty/wp-utilities/src/Plugin/Provider/I18n.php',
+        'TheFrosty\\WpUtilities\\Plugin\\ServiceProviderInterface' => __DIR__ . '/..' . '/thefrosty/wp-utilities/src/Plugin/ServiceProviderInterface.php',
         'TheFrosty\\WpUtilities\\Plugin\\TemplateLoader' => __DIR__ . '/..' . '/thefrosty/wp-utilities/src/Plugin/TemplateLoader.php',
         'TheFrosty\\WpUtilities\\Plugin\\TemplateLoaderInterface' => __DIR__ . '/..' . '/thefrosty/wp-utilities/src/Plugin/TemplateLoaderInterface.php',
         'TheFrosty\\WpUtilities\\Plugin\\WpHooksInterface' => __DIR__ . '/..' . '/thefrosty/wp-utilities/src/Plugin/WpHooksInterface.php',
@@ -582,6 +674,7 @@ class ComposerStaticInitf62e2869c8a073942809daa8010715df
         'TheFrosty\\WpUtilities\\Taxonomies\\TaxonomyTrait' => __DIR__ . '/..' . '/thefrosty/wp-utilities/src/Taxonomies/TaxonomyTrait.php',
         'TheFrosty\\WpUtilities\\Utils\\AbstractSingleton' => __DIR__ . '/..' . '/thefrosty/wp-utilities/src/Utils/AbstractSingleton.php',
         'TheFrosty\\WpUtilities\\Utils\\Anonymizer' => __DIR__ . '/..' . '/thefrosty/wp-utilities/src/Utils/Anonymizer.php',
+        'TheFrosty\\WpUtilities\\Utils\\ObjectNames' => __DIR__ . '/..' . '/thefrosty/wp-utilities/src/Utils/ObjectNames.php',
         'TheFrosty\\WpUtilities\\Utils\\SingletonInterface' => __DIR__ . '/..' . '/thefrosty/wp-utilities/src/Utils/SingletonInterface.php',
         'TheFrosty\\WpUtilities\\Utils\\View' => __DIR__ . '/..' . '/thefrosty/wp-utilities/src/Utils/View.php',
         'TheFrosty\\WpUtilities\\Utils\\Viewable' => __DIR__ . '/..' . '/thefrosty/wp-utilities/src/Utils/Viewable.php',
@@ -592,8 +685,10 @@ class ComposerStaticInitf62e2869c8a073942809daa8010715df
         'TheFrosty\\WpUtilities\\WpAdmin\\DashboardWidget' => __DIR__ . '/..' . '/thefrosty/wp-utilities/src/WpAdmin/DashboardWidget.php',
         'TheFrosty\\WpUtilities\\WpAdmin\\Dashboard\\SimplePie' => __DIR__ . '/..' . '/thefrosty/wp-utilities/src/WpAdmin/Dashboard/SimplePie.php',
         'TheFrosty\\WpUtilities\\WpAdmin\\Dashboard\\Widget' => __DIR__ . '/..' . '/thefrosty/wp-utilities/src/WpAdmin/Dashboard/Widget.php',
+        'TheFrosty\\WpUtilities\\WpAdmin\\DisablePluginAutoUpdates' => __DIR__ . '/..' . '/thefrosty/wp-utilities/src/WpAdmin/DisablePluginAutoUpdates.php',
         'TheFrosty\\WpUtilities\\WpAdmin\\DisablePluginUpdateCheck' => __DIR__ . '/..' . '/thefrosty/wp-utilities/src/WpAdmin/DisablePluginUpdateCheck.php',
         'TheFrosty\\WpUtilities\\WpAdmin\\FormElementsTrait' => __DIR__ . '/..' . '/thefrosty/wp-utilities/src/WpAdmin/FormElementsTrait.php',
+        'TheFrosty\\WpUtilities\\WpAdmin\\GitHubUpdateChecker' => __DIR__ . '/..' . '/thefrosty/wp-utilities/src/WpAdmin/GitHubUpdateChecker.php',
         'TheFrosty\\WpUtilities\\WpAdmin\\Models\\OptionValueLabel' => __DIR__ . '/..' . '/thefrosty/wp-utilities/src/WpAdmin/Models/OptionValueLabel.php',
         'TheFrosty\\WpUtilities\\WpAdmin\\RestrictManagePosts' => __DIR__ . '/..' . '/thefrosty/wp-utilities/src/WpAdmin/RestrictManagePosts.php',
         'TheFrosty\\WpUtilities\\WpAdmin\\RestrictPostsInterface' => __DIR__ . '/..' . '/thefrosty/wp-utilities/src/WpAdmin/RestrictPostsInterface.php',
@@ -608,10 +703,9 @@ class ComposerStaticInitf62e2869c8a073942809daa8010715df
     public static function getInitializer(ClassLoader $loader)
     {
         return \Closure::bind(function () use ($loader) {
-            $loader->prefixLengthsPsr4 = ComposerStaticInitf62e2869c8a073942809daa8010715df::$prefixLengthsPsr4;
-            $loader->prefixDirsPsr4 = ComposerStaticInitf62e2869c8a073942809daa8010715df::$prefixDirsPsr4;
-            $loader->prefixesPsr0 = ComposerStaticInitf62e2869c8a073942809daa8010715df::$prefixesPsr0;
-            $loader->classMap = ComposerStaticInitf62e2869c8a073942809daa8010715df::$classMap;
+            $loader->prefixLengthsPsr4 = ComposerStaticInitd41f387f774ceab02f5c31f3fa2ac41b::$prefixLengthsPsr4;
+            $loader->prefixDirsPsr4 = ComposerStaticInitd41f387f774ceab02f5c31f3fa2ac41b::$prefixDirsPsr4;
+            $loader->classMap = ComposerStaticInitd41f387f774ceab02f5c31f3fa2ac41b::$classMap;
 
         }, null, ClassLoader::class);
     }

@@ -14,12 +14,33 @@ use TheFrosty\WpUtilities\Models\BaseModel;
 class Script extends BaseModel
 {
 
+    /**
+     * @var string
+     */
     public const OBJECT_NAME = 'dwnload_wp_settings_api';
+    /**
+     * @var string
+     */
     public const HANDLE = 'handle';
+    /**
+     * @var string
+     */
     public const SRC = 'src';
+    /**
+     * @var string
+     */
     public const DEPENDENCIES = 'dependencies';
+    /**
+     * @var string
+     */
     public const VERSION = 'version';
+    /**
+     * @var string
+     */
     public const IN_FOOTER = 'inFooter';
+    /**
+     * @var string
+     */
     public const INLINE_SCRIPT = 'inline_script';
 
     /**
@@ -87,7 +108,7 @@ class Script extends BaseModel
 
     /**
      * Get the Script dependencies array.
-     * @return array
+     * @return string[]
      */
     public function getDependencies(): array
     {

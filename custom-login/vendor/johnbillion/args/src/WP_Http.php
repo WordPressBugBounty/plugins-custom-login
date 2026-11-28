@@ -112,7 +112,7 @@ class WP_Http extends Shared\Base {
 	 *
 	 * @var string|mixed[]
 	 */
-	public string|array $body;
+	public $body;
 
 	/**
 	 * Whether to compress the $body when sending the request.

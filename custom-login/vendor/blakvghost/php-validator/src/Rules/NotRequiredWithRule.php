@@ -16,6 +16,10 @@ use BlakvGhost\PHPValidator\Lang\LangManager;
 class NotRequiredWithRule implements Rule
 {
     /**
+     * @var array
+     */
+    protected array $parameters;
+    /**
      * Nom du champ en cours de validation.
      *
      * @var string
@@ -27,8 +31,9 @@ class NotRequiredWithRule implements Rule
      *
      * @param array $parameters Paramètres pour la règle, spécifiant le champ à vérifier.
      */
-    public function __construct(protected array $parameters)
+    public function __construct(array $parameters)
     {
+        $this->parameters = $parameters;
         // Pas de logique spécifique nécessaire dans le constructeur pour cette règle.
     }
 

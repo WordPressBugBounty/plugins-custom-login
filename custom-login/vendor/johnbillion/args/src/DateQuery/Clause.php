@@ -23,7 +23,7 @@ final class Clause implements Arrayable, Values {
 	 *   day?: numeric-string,
 	 * }
 	 */
-	public string|array $before;
+	public $before;
 
 	/**
 	 * Date to retrieve posts after. Accepts `strtotime()`-compatible string, or array of 'year', 'month', 'day' values.
@@ -35,7 +35,7 @@ final class Clause implements Arrayable, Values {
 	 *   day?: numeric-string,
 	 * }
 	 */
-	public string|array $after;
+	public $after;
 
 	/**
 	 * Used to add a clause comparing a column other than
@@ -76,7 +76,7 @@ final class Clause implements Arrayable, Values {
 	 * @var int|array<int,int>
 	 * @phpstan-var int<1000,9999>|list<int<1000,9999>>
 	 */
-	public int|array $year;
+	public $year;
 
 	/**
 	 * The two-digit month number. Accepts numbers 1-12 or an
@@ -87,7 +87,7 @@ final class Clause implements Arrayable, Values {
 	 * @var int|array<int,int>
 	 * @phpstan-var int<1,12>|list<int<1,12>>
 	 */
-	public int|array $month;
+	public $month;
 
 	/**
 	 * The week number of the year. Accepts numbers 1-53 or an
@@ -98,7 +98,7 @@ final class Clause implements Arrayable, Values {
 	 * @var int|array<int,int>
 	 * @phpstan-var int<1,53>|list<int<1,53>>
 	 */
-	public int|array $week;
+	public $week;
 
 	/**
 	 * The day number of the year. Accepts numbers 1-366 or an
@@ -109,7 +109,7 @@ final class Clause implements Arrayable, Values {
 	 * @var int|array<int,int>
 	 * @phpstan-var int<1,366>|list<int<1,366>>
 	 */
-	public int|array $dayofyear;
+	public $dayofyear;
 
 	/**
 	 * The day of the month. Accepts numbers 1-31 or an array
@@ -120,7 +120,7 @@ final class Clause implements Arrayable, Values {
 	 * @var int|array<int,int>
 	 * @phpstan-var int<1,31>|list<int<1,31>>
 	 */
-	public int|array $day;
+	public $day;
 
 	/**
 	 * The day number of the week. Accepts numbers 1-7 (1 is
@@ -131,7 +131,7 @@ final class Clause implements Arrayable, Values {
 	 * @var int|array<int,int>
 	 * @phpstan-var int<1,7>|list<int<1,7>>
 	 */
-	public int|array $dayofweek;
+	public $dayofweek;
 
 	/**
 	 * The day number of the week (ISO). Accepts numbers 1-7
@@ -142,7 +142,7 @@ final class Clause implements Arrayable, Values {
 	 * @var int|array<int,int>
 	 * @phpstan-var int<1,7>|list<int<1,7>>
 	 */
-	public int|array $dayofweek_iso;
+	public $dayofweek_iso;
 
 	/**
 	 * The hour of the day. Accepts numbers 0-23 or an array
@@ -153,7 +153,7 @@ final class Clause implements Arrayable, Values {
 	 * @var int|array<int,int>
 	 * @phpstan-var int<0,23>|list<int<0,23>>
 	 */
-	public int|array $hour;
+	public $hour;
 
 	/**
 	 * The minute of the hour. Accepts numbers 0-59 or an array
@@ -164,7 +164,7 @@ final class Clause implements Arrayable, Values {
 	 * @var int|array<int,int>
 	 * @phpstan-var int<0,59>|list<int<0,59>>
 	 */
-	public int|array $minute;
+	public $minute;
 
 	/**
 	 * The second of the minute. Accepts numbers 0-59 or an
@@ -175,6 +175,6 @@ final class Clause implements Arrayable, Values {
 	 * @var int|array<int,int>
 	 * @phpstan-var int<0,59>|list<int<0,59>>
 	 */
-	public int|array $second;
+	public $second;
 
 }

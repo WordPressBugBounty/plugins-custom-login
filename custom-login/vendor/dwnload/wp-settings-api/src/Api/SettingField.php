@@ -19,21 +19,60 @@ class SettingField extends BaseModel
 
     /**
      * Array key values.
-     * phpcs:disable Inpsyde.CodeQuality.PropertyPerClassLimit.TooMuchProperties
+     * @var string
      */
     public const ID = 'id';
+    /**
+     * @var string
+     */
     public const ATTRIBUTES = 'attributes';
+    /**
+     * @var string
+     */
     public const CLASS_OBJECT = 'class_object';
+    /**
+     * @var string
+     */
     public const DEFAULT = 'default';
+    /**
+     * @var string
+     */
     public const DESC = 'description';
+    /**
+     * @var string
+     */
     public const LABEL = 'label';
+    /**
+     * @var string
+     */
     public const NAME = 'name';
+    /**
+     * @var string
+     */
     public const OPTIONS = 'options';
+    /**
+     * @var string
+     */
     public const SANITIZE = 'sanitize_callback';
+    /**
+     * @var string
+     */
     public const SECTION_ID = 'section_id';
+    /**
+     * @var string
+     */
     public const SIZE = 'size';
+    /**
+     * @var string
+     */
     public const TYPE = 'type';
+    /**
+     * @var string
+     */
     public const REPEATER_FIELDS = 'fields';
+    /**
+     * @var string
+     */
     public const FIELD_OBJECT = SettingField::class;
 
     /**
@@ -410,7 +449,7 @@ class SettingField extends BaseModel
      * Get all serializable fields for toArray().
      * @return string[]
      */
-    public function getSerializableFields(): array
+    protected function getSerializableFields(): array
     {
         return [
             self::ID,

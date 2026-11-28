@@ -22,6 +22,18 @@ use Symfony\Component\HttpFoundation\Session\SessionBagInterface;
  */
 class MetadataBag implements SessionBagInterface
 {
+    /**
+     * @var string
+     */
+    private string $storageKey = '_sf2_meta';
+    /**
+     * @var int
+     */
+    private int $updateThreshold = 0;
+    /**
+     * @var int|null
+     */
+    private ?int $cookieLifetime = null;
     public const CREATED = 'c';
     public const UPDATED = 'u';
     public const LIFETIME = 'l';
@@ -36,11 +48,11 @@ class MetadataBag implements SessionBagInterface
      * @param int      $updateThreshold The time to wait between two UPDATED updates
      * @param int|null $cookieLifetime  The configured cookie lifetime; null to read from php.ini
      */
-    public function __construct(
-        private string $storageKey = '_sf2_meta',
-        private int $updateThreshold = 0,
-        private ?int $cookieLifetime = null,
-    ) {
+    public function __construct(string $storageKey = '_sf2_meta', int $updateThreshold = 0, ?int $cookieLifetime = null)
+    {
+        $this->storageKey = $storageKey;
+        $this->updateThreshold = $updateThreshold;
+        $this->cookieLifetime = $cookieLifetime;
     }
 
     public function initialize(array &$array): void
@@ -105,7 +117,10 @@ class MetadataBag implements SessionBagInterface
         return $this->lastUsed;
     }
 
-    public function clear(): mixed
+    /**
+     * @return mixed
+     */
+    public function clear()
     {
         // nothing to do
         return null;

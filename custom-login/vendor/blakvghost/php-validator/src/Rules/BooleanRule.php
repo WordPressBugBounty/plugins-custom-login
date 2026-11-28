@@ -16,6 +16,10 @@ use BlakvGhost\PHPValidator\Lang\LangManager;
 class BooleanRule implements Rule
 {
     /**
+     * @var array
+     */
+    protected array $parameters;
+    /**
      * Name of the field being validated.
      *
      * @var string
@@ -27,8 +31,9 @@ class BooleanRule implements Rule
      *
      * @param array $parameters Parameters for the rule, specifying the list of valid values.
      */
-    public function __construct(protected array $parameters)
+    public function __construct(array $parameters)
     {
+        $this->parameters = $parameters;
         // No specific logic needed in the constructor for this rule.
     }
 

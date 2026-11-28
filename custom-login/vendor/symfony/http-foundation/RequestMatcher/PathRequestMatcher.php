@@ -21,12 +21,14 @@ use Symfony\Component\HttpFoundation\RequestMatcherInterface;
  */
 class PathRequestMatcher implements RequestMatcherInterface
 {
-    public function __construct(private string $regexp)
+    private string $regexp;
+    public function __construct(string $regexp)
     {
+        $this->regexp = $regexp;
     }
 
     public function matches(Request $request): bool
     {
-        return preg_match('{'.$this->regexp.'}', rawurldecode($request->getPathInfo()));
+        return preg_match('{'.$this->regexp.'}s', rawurldecode($request->getPathInfo()));
     }
 }

@@ -8,7 +8,10 @@ use Dwnload\WpSettingsApi\Settings\SectionManager;
 use function absint;
 use function array_key_exists;
 use function get_option;
+use function get_site_option;
 use function is_array;
+use function is_string;
+use function method_exists;
 use function str_contains;
 use function str_repeat;
 use function strlen;
@@ -34,7 +37,8 @@ class Options
         if (empty($section_id)) {
             $section_id = self::getSectionId($option_key);
         }
-        $options = Options::getOptions($section_id);
+
+        $options = self::getOptions($section_id);
 
         return $options[$option_key] ?? $default;
     }
@@ -46,7 +50,60 @@ class Options
      */
     public static function getOptions(string $section_id)
     {
+        // Sections on a network settings page are stored as network options (never mixed with site options).
+        // SectionManager may come from an older copy of this package (bundled by another plugin) without it.
+        if (method_exists(SectionManager::class, 'isNetworkSection') && SectionManager::isNetworkSection($section_id)) {
+            return self::getNetworkOptions($section_id);
+        }
+
         return get_option($section_id, []);
+    }
+
+    /**
+     * Get the value of a field on a network settings page.
+     * Always reads the network option, even when the network page isn't registered in this request.
+     * @param string $option_key Settings field key name in the section option array.
+     * @param string $section_id The Section object ID the option belongs too.
+     * @param mixed $default (Optional) Default value if option is not found.
+     * @return mixed
+     */
+    public static function getNetworkOption(string $option_key, string $section_id, $default = '')
+    {
+        $options = self::getNetworkOptions($section_id);
+
+        return is_array($options) && array_key_exists($option_key, $options) ? $options[$option_key] : $default;
+    }
+
+    /**
+     * Get all values of a section on a network settings page.
+     * @param string $section_id The Section object ID.
+     * @return mixed
+     */
+    public static function getNetworkOptions(string $section_id)
+    {
+        return get_site_option($section_id, []);
+    }
+
+    /**
+     * Get the plaintext value of a "secret" field.
+     * Reads from the WordPress Secrets API (7.2+) when available, falling back to the option value
+     * (pre-7.2, or a plaintext value not yet migrated). Returns null when there is no usable value.
+     * @param string $option_key Settings field key name in the section option array.
+     * @param string $section_id The Section object ID the option belongs too.
+     * @return string|null
+     */
+    public static function getSecret(string $option_key, string $section_id): ?string
+    {
+        if (SecretsApi::isAvailableFor($section_id)) {
+            $secret = SecretsApi::reveal(SecretsApi::getSecretName($section_id, $option_key));
+            if ($secret !== null) {
+                return $secret;
+            }
+        }
+
+        $value = self::getOption($option_key, $section_id, '');
+
+        return is_string($value) && $value !== '' && !SecretsApi::isMarker($value) ? $value : null;
     }
 
     /**
@@ -90,21 +147,18 @@ class Options
      */
     protected static function getSectionId(string $option_key): string
     {
-        foreach (SectionManager::getSections() as $section) {
-            if (!($section instanceof SettingSection) && is_array($section)) {
-                foreach ($section as $setting) {
-                    if (!($setting instanceof SettingSection)) {
-                        continue;
-                    }
-                    $options = self::getOptions($setting->getId());
-                    if (array_key_exists($option_key, $options)) {
-                        return $setting->getId();
-                    }
+        // Sections are stored per menu slug: [menu_slug => SettingSection[]].
+        foreach (SectionManager::getSections() as $sections) {
+            $sections = $sections instanceof SettingSection ? [$sections] : (array)$sections;
+            foreach ($sections as $section) {
+                if (!$section instanceof SettingSection) {
+                    continue;
                 }
-            }
-            $options = self::getOptions($section->getId());
-            if (array_key_exists($option_key, $options)) {
-                return $section->getId();
+
+                $options = self::getOptions($section->getId());
+                if (is_array($options) && array_key_exists($option_key, $options)) {
+                    return $section->getId();
+                }
             }
         }
 

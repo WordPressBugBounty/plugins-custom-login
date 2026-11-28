@@ -68,6 +68,8 @@ class ResponseHeaderBag extends HeaderBag
     public function replace(array $headers = []): void
     {
         $this->headerNames = [];
+        $this->cookies = [];
+        $this->computedCacheControl = [];
 
         parent::replace($headers);
 
@@ -97,7 +99,10 @@ class ResponseHeaderBag extends HeaderBag
         return $headers;
     }
 
-    public function set(string $key, string|array|null $values, bool $replace = true): void
+    /**
+     * @param mixed[]|string|null $values
+     */
+    public function set(string $key, $values, bool $replace = true): void
     {
         $uniqueKey = strtr($key, self::UPPER, self::LOWER);
 
@@ -152,7 +157,10 @@ class ResponseHeaderBag extends HeaderBag
         return \array_key_exists($key, $this->computedCacheControl);
     }
 
-    public function getCacheControlDirective(string $key): bool|string|null
+    /**
+     * @return bool|string|null
+     */
+    public function getCacheControlDirective(string $key)
     {
         return $this->computedCacheControl[$key] ?? null;
     }
@@ -216,13 +224,9 @@ class ResponseHeaderBag extends HeaderBag
 
     /**
      * Clears a cookie in the browser.
-     *
-     * @param bool $partitioned
      */
-    public function clearCookie(string $name, ?string $path = '/', ?string $domain = null, bool $secure = false, bool $httpOnly = true, ?string $sameSite = null /* , bool $partitioned = false */): void
+    public function clearCookie(string $name, ?string $path = '/', ?string $domain = null, bool $secure = false, bool $httpOnly = true, ?string $sameSite = null, bool $partitioned = false): void
     {
-        $partitioned = 6 < \func_num_args() ? func_get_arg(6) : false;
-
         $this->setCookie(new Cookie($name, null, 1, $path, $domain, $secure, $httpOnly, false, $sameSite, $partitioned));
     }
 

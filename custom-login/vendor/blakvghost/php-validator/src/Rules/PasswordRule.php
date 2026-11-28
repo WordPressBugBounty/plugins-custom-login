@@ -17,6 +17,10 @@ use BlakvGhost\PHPValidator\Lang\LangManager;
 class PasswordRule implements Rule
 {
     /**
+     * @var array
+     */
+    protected array $parameters;
+    /**
      * Name of the field being validated.
      *
      * @var string
@@ -28,8 +32,9 @@ class PasswordRule implements Rule
      *
      * @param array $parameters Parameters for the rule, specifying password requirements.
      */
-    public function __construct(protected array $parameters)
+    public function __construct(array $parameters)
     {
+        $this->parameters = $parameters;
         // No specific logic needed in the constructor for this rule.
     }
 

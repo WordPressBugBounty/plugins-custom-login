@@ -22,10 +22,15 @@ use Symfony\Component\HttpFoundation\RequestMatcherInterface;
 class AttributesRequestMatcher implements RequestMatcherInterface
 {
     /**
+     * @var array<string, string>
+     */
+    private array $regexps;
+    /**
      * @param array<string, string> $regexps
      */
-    public function __construct(private array $regexps)
+    public function __construct(array $regexps)
     {
+        $this->regexps = $regexps;
     }
 
     public function matches(Request $request): bool

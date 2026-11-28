@@ -49,10 +49,11 @@ class register_setting extends Shared\Base {
 	 *
 	 * @var bool|array<string, mixed>
 	 */
-	public bool|array $show_in_rest;
+	public $show_in_rest;
 
 	/**
-	 * Default value when calling `get_option()`.
-	 */
-	public mixed $default;
+     * Default value when calling `get_option()`.
+     * @var mixed
+     */
+    public $default;
 }

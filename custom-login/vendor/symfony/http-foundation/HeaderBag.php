@@ -18,7 +18,7 @@ namespace Symfony\Component\HttpFoundation;
  *
  * @implements \IteratorAggregate<string, list<string|null>>
  */
-class HeaderBag implements \IteratorAggregate, \Countable, \Stringable
+class HeaderBag implements \IteratorAggregate, \Countable
 {
     protected const UPPER = '_ABCDEFGHIJKLMNOPQRSTUVWXYZ';
     protected const LOWER = '-abcdefghijklmnopqrstuvwxyz';
@@ -90,6 +90,7 @@ class HeaderBag implements \IteratorAggregate, \Countable, \Stringable
     public function replace(array $headers = []): void
     {
         $this->headers = [];
+        $this->cacheControl = [];
         $this->add($headers);
     }
 
@@ -127,20 +128,20 @@ class HeaderBag implements \IteratorAggregate, \Countable, \Stringable
      * @param string|string[]|null $values  The value or an array of values
      * @param bool                 $replace Whether to replace the actual value or not (true by default)
      */
-    public function set(string $key, string|array|null $values, bool $replace = true): void
+    public function set(string $key, $values, bool $replace = true): void
     {
         $key = strtr($key, self::UPPER, self::LOWER);
 
         if (\is_array($values)) {
             $values = array_values($values);
 
-            if (true === $replace || !isset($this->headers[$key])) {
+            if ($replace || !isset($this->headers[$key])) {
                 $this->headers[$key] = $values;
             } else {
                 $this->headers[$key] = array_merge($this->headers[$key], $values);
             }
         } else {
-            if (true === $replace || !isset($this->headers[$key])) {
+            if ($replace || !isset($this->headers[$key])) {
                 $this->headers[$key] = [$values];
             } else {
                 $this->headers[$key][] = $values;
@@ -193,7 +194,7 @@ class HeaderBag implements \IteratorAggregate, \Countable, \Stringable
             return null !== $default ? \DateTimeImmutable::createFromInterface($default) : null;
         }
 
-        if (false === $date = \DateTimeImmutable::createFromFormat(\DATE_RFC2822, $value)) {
+        if (null === $date = self::parseHttpDate($value)) {
             throw new \RuntimeException(\sprintf('The "%s" HTTP header is not parseable (%s).', $key, $value));
         }
 
@@ -202,8 +203,9 @@ class HeaderBag implements \IteratorAggregate, \Countable, \Stringable
 
     /**
      * Adds a custom Cache-Control directive.
+     * @param bool|string $value
      */
-    public function addCacheControlDirective(string $key, bool|string $value = true): void
+    public function addCacheControlDirective(string $key, $value = true): void
     {
         $this->cacheControl[$key] = $value;
 
@@ -220,8 +222,9 @@ class HeaderBag implements \IteratorAggregate, \Countable, \Stringable
 
     /**
      * Returns a Cache-Control directive value by name.
+     * @return bool|string|null
      */
-    public function getCacheControlDirective(string $key): bool|string|null
+    public function getCacheControlDirective(string $key)
     {
         return $this->cacheControl[$key] ?? null;
     }
@@ -269,5 +272,41 @@ class HeaderBag implements \IteratorAggregate, \Countable, \Stringable
         $parts = HeaderUtils::split($header, ',=');
 
         return HeaderUtils::combine($parts);
+    }
+
+    /**
+     * Parses a date in one of the three formats of RFC 9110 Section 5.6.7, in any letter case.
+     *
+     * As with \DATE_RFC2822, IMF-fixdate also accepts one-digit days and hours, zone abbreviations and numeric offsets.
+     */
+    private static function parseHttpDate(string $value): ?\DateTimeImmutable
+    {
+        $value = trim($value);
+
+        if (preg_match('/^([a-z]{3}), (\d{1,2}) ([a-z]{3}) (\d{4}) (\d{1,2}:\d\d:\d\d) ([a-z]+|[+-]\d{4})$/i', $value, $m)) {
+            [, $weekday, $day, $month, $year, $time, $zone] = $m;
+        } elseif (preg_match('/^([a-z]{6,9}), (\d\d)-([a-z]{3})-(\d\d) (\d\d:\d\d:\d\d) ([a-z]+|[+-]\d{4})$/i', $value, $m)) {
+            [, $weekday, $day, $month, $year, $time, $zone] = $m;
+
+            // a two-digit year that is more than 50 years in the future is in the past century
+            $year = (int) $year + 100 * intdiv($currentYear = (int) (new \DateTimeImmutable('now', new \DateTimeZone('UTC')))->format('Y'), 100);
+            $year -= $year > $currentYear + 50 ? 100 : 0;
+        } elseif (preg_match('/^([a-z]{3}) ([a-z]{3}) ([ \d]\d) (\d\d:\d\d:\d\d) (\d{4})$/i', $value, $m)) {
+            [, $weekday, $month, $day, $time, $year] = $m;
+            $zone = 'GMT';
+        } else {
+            return null;
+        }
+
+        if (false === $date = \DateTimeImmutable::createFromFormat('!j M Y H:i:s O', \sprintf('%d %s %d %s %s', $day, $month, $year, $time, $zone))) {
+            return null;
+        }
+
+        // reject out of range days or times, which PHP reports as warnings, and weekday names that don't match the date
+        if (false !== \DateTimeImmutable::getLastErrors() || 0 !== strcasecmp($weekday, $date->format(3 < \strlen($weekday) ? 'l' : 'D'))) {
+            return null;
+        }
+
+        return $date;
     }
 }

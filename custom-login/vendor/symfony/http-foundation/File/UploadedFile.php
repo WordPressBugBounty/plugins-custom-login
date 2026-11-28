@@ -31,6 +31,10 @@ use Symfony\Component\Mime\MimeTypes;
  */
 class UploadedFile extends File
 {
+    /**
+     * @var bool
+     */
+    private bool $test = false;
     private string $originalName;
     private string $mimeType;
     private int $error;
@@ -65,8 +69,9 @@ class UploadedFile extends File
         string $originalName,
         ?string $mimeType = null,
         ?int $error = null,
-        private bool $test = false,
+        bool $test = false
     ) {
+        $this->test = $test;
         $this->originalName = $this->getName($originalName);
         $this->originalPath = strtr($originalName, '\\', '/');
         $this->mimeType = $mimeType ?: 'application/octet-stream';
@@ -197,7 +202,7 @@ class UploadedFile extends File
                 throw new FileException(\sprintf('Could not move the file "%s" to "%s" (%s).', $this->getPathname(), $target, strip_tags($error)));
             }
 
-            @chmod($target, 0o666 & ~umask());
+            @chmod($target, 0666 & ~umask());
 
             return $target;
         }
@@ -235,7 +240,7 @@ class UploadedFile extends File
      *
      * @return int|float The maximum size of an uploaded file in bytes (returns float if size > PHP_INT_MAX)
      */
-    public static function getMaxFilesize(): int|float
+    public static function getMaxFilesize()
     {
         $sizePostMax = self::parseFilesize(\ini_get('post_max_size'));
         $sizeUploadMax = self::parseFilesize(\ini_get('upload_max_filesize'));
@@ -243,7 +248,10 @@ class UploadedFile extends File
         return min($sizePostMax ?: \PHP_INT_MAX, $sizeUploadMax ?: \PHP_INT_MAX);
     }
 
-    private static function parseFilesize(string $size): int|float
+    /**
+     * @return float|int
+     */
+    private static function parseFilesize(string $size)
     {
         if ('' === $size) {
             return 0;
@@ -252,9 +260,9 @@ class UploadedFile extends File
         $size = strtolower($size);
 
         $max = ltrim($size, '+');
-        if (str_starts_with($max, '0x')) {
+        if (strncmp($max, '0x', strlen('0x')) === 0) {
             $max = \intval($max, 16);
-        } elseif (str_starts_with($max, '0')) {
+        } elseif (strncmp($max, '0', strlen('0')) === 0) {
             $max = \intval($max, 8);
         } else {
             $max = (int) $max;

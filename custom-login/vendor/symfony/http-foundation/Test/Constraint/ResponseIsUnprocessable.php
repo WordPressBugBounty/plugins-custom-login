@@ -17,10 +17,16 @@ use Symfony\Component\HttpFoundation\Response;
 final class ResponseIsUnprocessable extends Constraint
 {
     /**
+     * @var bool
+     * @readonly
+     */
+    private bool $verbose = true;
+    /**
      * @param bool $verbose If true, the entire response is printed on failure. If false, the response body is omitted.
      */
-    public function __construct(private readonly bool $verbose = true)
+    public function __construct(bool $verbose = true)
     {
+        $this->verbose = $verbose;
     }
 
     public function toString(): string

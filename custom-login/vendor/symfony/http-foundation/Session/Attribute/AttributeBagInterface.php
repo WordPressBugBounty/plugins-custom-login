@@ -27,13 +27,16 @@ interface AttributeBagInterface extends SessionBagInterface
 
     /**
      * Returns an attribute.
+     * @param mixed $default
+     * @return mixed
      */
-    public function get(string $name, mixed $default = null): mixed;
+    public function get(string $name, $default = null);
 
     /**
      * Sets an attribute.
+     * @param mixed $value
      */
-    public function set(string $name, mixed $value): void;
+    public function set(string $name, $value): void;
 
     /**
      * Returns attributes.
@@ -49,5 +52,5 @@ interface AttributeBagInterface extends SessionBagInterface
      *
      * @return mixed The removed value or null when it does not exist
      */
-    public function remove(string $name): mixed;
+    public function remove(string $name);
 }

@@ -9,6 +9,8 @@ return array(
     '6e3fae29631ef280660b3cdad06f25a8' => $vendorDir . '/symfony/deprecation-contracts/function.php',
     '0e6d7bf4a5811bfa5cf40c5ccd6fae6a' => $vendorDir . '/symfony/polyfill-mbstring/bootstrap.php',
     'd24932181e8483081b47b64b5b06065a' => $vendorDir . '/oscarotero/env/src/env_function.php',
+    'd7b84b18862ca404853ecae4a88762f0' => $vendorDir . '/yahnis-elsts/plugin-update-checker/load-v6p0.php',
     '1a20c8c8ad0daee464581b090741335b' => $vendorDir . '/thefrosty/wp-utilities/src/functions.php',
+    'b33e3d135e5d9e47d845c576147bda89' => $vendorDir . '/php-di/php-di/src/functions.php',
     'daae40667e0e805c1e3b33fa1d1fb32b' => $baseDir . '/functions.php',
 );

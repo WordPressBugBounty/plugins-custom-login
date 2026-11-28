@@ -81,11 +81,12 @@ class wp_dropdown_categories extends WP_Term_Query {
 	public string $class;
 
 	/**
-	 * Value of the option that should be selected.
-	 *
-	 * Default 0.
-	 */
-	public int|string $selected;
+     * Value of the option that should be selected.
+     *
+     * Default 0.
+     * @var int|string
+     */
+    public $selected;
 
 	/**
 	 * Term field that should be used to populate the 'value' attribute of the option elements.

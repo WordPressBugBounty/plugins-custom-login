@@ -13,14 +13,14 @@ trait ProvidesArgs {
 	 *
 	 * @var string|array<int,string>
 	 */
-	public string|array $meta_key;
+	public $meta_key;
 
 	/**
 	 * Meta value or values to filter by.
 	 *
 	 * @var string|array<int,string>
 	 */
-	public string|array $meta_value;
+	public $meta_value;
 
 	/**
 	 * MySQL operator used for comparing the meta value.

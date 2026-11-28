@@ -18,14 +18,14 @@ final class Clause implements Arrayable, Values {
 	 *
 	 * @var string|array<int,string>
 	 */
-	public string|array $key;
+	public $key;
 
 	/**
 	 * Meta value or values to filter by.
 	 *
 	 * @var string|array<int,string>
 	 */
-	public string|array $value;
+	public $value;
 
 	/**
 	 * MySQL operator used for comparing the meta value.

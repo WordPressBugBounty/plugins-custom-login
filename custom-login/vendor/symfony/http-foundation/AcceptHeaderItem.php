@@ -18,14 +18,16 @@ namespace Symfony\Component\HttpFoundation;
  */
 class AcceptHeaderItem
 {
+    private string $value;
     private float $quality = 1.0;
     private int $index = 0;
     private array $attributes = [];
 
     public function __construct(
-        private string $value,
-        array $attributes = [],
+        string $value,
+        array $attributes = []
     ) {
+        $this->value = $value;
         foreach ($attributes as $name => $value) {
             $this->setAttribute($name, $value);
         }
@@ -41,7 +43,7 @@ class AcceptHeaderItem
         $part = array_shift($parts);
         $attributes = HeaderUtils::combine($parts);
 
-        return new self($part[0], $attributes);
+        return new self($part[0] ?? '', $attributes);
     }
 
     /**
@@ -50,7 +52,7 @@ class AcceptHeaderItem
     public function __toString(): string
     {
         $string = $this->value.($this->quality < 1 ? ';q='.$this->quality : '');
-        if (\count($this->attributes) > 0) {
+        if ($this->attributes) {
             $string .= '; '.HeaderUtils::toString($this->attributes, ';');
         }
 
@@ -62,7 +64,7 @@ class AcceptHeaderItem
      *
      * @return $this
      */
-    public function setValue(string $value): static
+    public function setValue(string $value)
     {
         $this->value = $value;
 
@@ -82,7 +84,7 @@ class AcceptHeaderItem
      *
      * @return $this
      */
-    public function setQuality(float $quality): static
+    public function setQuality(float $quality)
     {
         $this->quality = $quality;
 
@@ -102,7 +104,7 @@ class AcceptHeaderItem
      *
      * @return $this
      */
-    public function setIndex(int $index): static
+    public function setIndex(int $index)
     {
         $this->index = $index;
 
@@ -127,8 +129,10 @@ class AcceptHeaderItem
 
     /**
      * Returns an attribute by its name.
+     * @param mixed $default
+     * @return mixed
      */
-    public function getAttribute(string $name, mixed $default = null): mixed
+    public function getAttribute(string $name, $default = null)
     {
         return $this->attributes[$name] ?? $default;
     }
@@ -146,7 +150,7 @@ class AcceptHeaderItem
      *
      * @return $this
      */
-    public function setAttribute(string $name, string $value): static
+    public function setAttribute(string $name, string $value)
     {
         if ('q' === $name) {
             $this->quality = (float) $value;

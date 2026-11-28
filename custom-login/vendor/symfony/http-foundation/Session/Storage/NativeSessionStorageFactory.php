@@ -22,21 +22,29 @@ class_exists(NativeSessionStorage::class);
  */
 class NativeSessionStorageFactory implements SessionStorageFactoryInterface
 {
+    private array $options = [];
+    /**
+     * @var \SessionHandlerInterface|\Symfony\Component\HttpFoundation\Session\Storage\Proxy\AbstractProxy|null
+     */
+    private $handler = null;
+    private ?MetadataBag $metaBag = null;
+    private bool $secure = false;
     /**
      * @see NativeSessionStorage constructor.
+     * @param \SessionHandlerInterface|\Symfony\Component\HttpFoundation\Session\Storage\Proxy\AbstractProxy|null $handler
      */
-    public function __construct(
-        private array $options = [],
-        private AbstractProxy|\SessionHandlerInterface|null $handler = null,
-        private ?MetadataBag $metaBag = null,
-        private bool $secure = false,
-    ) {
+    public function __construct(array $options = [], $handler = null, ?MetadataBag $metaBag = null, bool $secure = false)
+    {
+        $this->options = $options;
+        $this->handler = $handler;
+        $this->metaBag = $metaBag;
+        $this->secure = $secure;
     }
 
     public function createStorage(?Request $request): SessionStorageInterface
     {
         $storage = new NativeSessionStorage($this->options, $this->handler, $this->metaBag);
-        if ($this->secure && $request?->isSecure()) {
+        if ($this->secure && (($nullsafeVariable1 = $request) ? $nullsafeVariable1->isSecure() : null)) {
             $storage->setOptions(['cookie_secure' => true]);
         }
 

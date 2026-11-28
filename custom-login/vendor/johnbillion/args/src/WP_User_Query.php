@@ -44,7 +44,7 @@ class WP_User_Query extends Shared\Base implements MetaQuery\WithArgs {
 	 *
 	 * @var string|array<int,string>
 	 */
-	public string|array $role;
+	public $role;
 
 	/**
 	 * An array of role names. Matched users must have at least one of these roles.
@@ -125,7 +125,7 @@ class WP_User_Query extends Shared\Base implements MetaQuery\WithArgs {
 	 *
 	 * @var string|mixed[]
 	 */
-	public string|array $orderby;
+	public $orderby;
 
 	/**
 	 * Designates ascending or descending order of users. Order values passed as part of an `$orderby` array take precedence over this parameter. Accepts 'ASC', 'DESC'.
@@ -184,7 +184,7 @@ class WP_User_Query extends Shared\Base implements MetaQuery\WithArgs {
 	 * @var string|array<int, string>
 	 * @phpstan-var (self::FIELD_*|'all'|'all_with_meta')|array<int,(self::FIELD_*)>
 	 */
-	public string|array $fields;
+	public $fields;
 
 	/**
 	 * Type of users to query. Accepts 'authors'.
@@ -202,7 +202,7 @@ class WP_User_Query extends Shared\Base implements MetaQuery\WithArgs {
 	 *
 	 * @var true|array<int,string>
 	 */
-	public bool|array $has_published_posts;
+	public $has_published_posts;
 
 	/**
 	 * The user nicename.
@@ -270,7 +270,7 @@ class WP_User_Query extends Shared\Base implements MetaQuery\WithArgs {
 	 *
 	 * @var string|array<int,string>
 	 */
-	public string|array $capability;
+	public $capability;
 
 	/**
 	 * An array of capability names. Matched users must have at least one of these capabilities.

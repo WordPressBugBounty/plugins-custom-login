@@ -18,6 +18,10 @@ namespace Symfony\Component\HttpFoundation\Session\Attribute;
  */
 class AttributeBag implements AttributeBagInterface, \IteratorAggregate, \Countable
 {
+    /**
+     * @var string
+     */
+    private string $storageKey = '_sf2_attributes';
     protected array $attributes = [];
 
     private string $name = 'attributes';
@@ -25,9 +29,9 @@ class AttributeBag implements AttributeBagInterface, \IteratorAggregate, \Counta
     /**
      * @param string $storageKey The key used to store attributes in the session
      */
-    public function __construct(
-        private string $storageKey = '_sf2_attributes',
-    ) {
+    public function __construct(string $storageKey = '_sf2_attributes')
+    {
+        $this->storageKey = $storageKey;
     }
 
     public function getName(): string
@@ -55,12 +59,19 @@ class AttributeBag implements AttributeBagInterface, \IteratorAggregate, \Counta
         return \array_key_exists($name, $this->attributes);
     }
 
-    public function get(string $name, mixed $default = null): mixed
+    /**
+     * @param mixed $default
+     * @return mixed
+     */
+    public function get(string $name, $default = null)
     {
         return \array_key_exists($name, $this->attributes) ? $this->attributes[$name] : $default;
     }
 
-    public function set(string $name, mixed $value): void
+    /**
+     * @param mixed $value
+     */
+    public function set(string $name, $value): void
     {
         $this->attributes[$name] = $value;
     }
@@ -78,7 +89,10 @@ class AttributeBag implements AttributeBagInterface, \IteratorAggregate, \Counta
         }
     }
 
-    public function remove(string $name): mixed
+    /**
+     * @return mixed
+     */
+    public function remove(string $name)
     {
         $retval = null;
         if (\array_key_exists($name, $this->attributes)) {
@@ -89,7 +103,10 @@ class AttributeBag implements AttributeBagInterface, \IteratorAggregate, \Counta
         return $retval;
     }
 
-    public function clear(): mixed
+    /**
+     * @return mixed
+     */
+    public function clear()
     {
         $return = $this->attributes;
         $this->attributes = [];

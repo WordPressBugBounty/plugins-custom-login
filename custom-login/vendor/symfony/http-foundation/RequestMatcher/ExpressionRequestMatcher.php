@@ -23,10 +23,18 @@ use Symfony\Component\HttpFoundation\RequestMatcherInterface;
  */
 class ExpressionRequestMatcher implements RequestMatcherInterface
 {
-    public function __construct(
-        private ExpressionLanguage $language,
-        private Expression|string $expression,
-    ) {
+    private ExpressionLanguage $language;
+    /**
+     * @var string|\Symfony\Component\ExpressionLanguage\Expression
+     */
+    private $expression;
+    /**
+     * @param string|\Symfony\Component\ExpressionLanguage\Expression $expression
+     */
+    public function __construct(ExpressionLanguage $language, $expression)
+    {
+        $this->language = $language;
+        $this->expression = $expression;
     }
 
     public function matches(Request $request): bool

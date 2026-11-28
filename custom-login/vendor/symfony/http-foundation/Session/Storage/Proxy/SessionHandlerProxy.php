@@ -18,9 +18,11 @@ use Symfony\Component\HttpFoundation\Session\Storage\Handler\StrictSessionHandle
  */
 class SessionHandlerProxy extends AbstractProxy implements \SessionHandlerInterface, \SessionUpdateTimestampHandlerInterface
 {
+    protected \SessionHandlerInterface $handler;
     public function __construct(
-        protected \SessionHandlerInterface $handler,
+        \SessionHandlerInterface $handler
     ) {
+        $this->handler = $handler;
         $this->wrapper = $handler instanceof \SessionHandler;
         $this->saveHandlerName = $this->wrapper || ($handler instanceof StrictSessionHandler && $handler->isWrapper()) ? \ini_get('session.save_handler') : 'user';
     }
@@ -42,32 +44,46 @@ class SessionHandlerProxy extends AbstractProxy implements \SessionHandlerInterf
         return $this->handler->close();
     }
 
-    public function read(#[\SensitiveParameter] string $sessionId): string|false
+    /**
+     * @return string|false
+     */
+    public function read(string $sessionId)
     {
         return $this->handler->read($sessionId);
     }
 
-    public function write(#[\SensitiveParameter] string $sessionId, string $data): bool
+    public function write(string $sessionId, string $data): bool
     {
         return $this->handler->write($sessionId, $data);
     }
 
-    public function destroy(#[\SensitiveParameter] string $sessionId): bool
+    public function destroy(string $sessionId): bool
     {
         return $this->handler->destroy($sessionId);
     }
 
-    public function gc(int $maxlifetime): int|false
+    /**
+     * @return int|false
+     */
+    public function gc(int $maxlifetime)
     {
         return $this->handler->gc($maxlifetime);
     }
 
-    public function validateId(#[\SensitiveParameter] string $sessionId): bool
+    public function create_sid(): string
+    {
+        if (!session_create_id()) {
+            throw new \RuntimeException('Unable to create a session ID.');
+        }
+        return session_create_id();
+    }
+
+    public function validateId(string $sessionId): bool
     {
         return !$this->handler instanceof \SessionUpdateTimestampHandlerInterface || $this->handler->validateId($sessionId);
     }
 
-    public function updateTimestamp(#[\SensitiveParameter] string $sessionId, string $data): bool
+    public function updateTimestamp(string $sessionId, string $data): bool
     {
         return $this->handler instanceof \SessionUpdateTimestampHandlerInterface ? $this->handler->updateTimestamp($sessionId, $data) : $this->write($sessionId, $data);
     }

@@ -5,7 +5,7 @@ use Dwnload\WpSettingsApi\WpSettingsApi;
 
 /** @var $this WpSettingsApi */
 if (!($this instanceof WpSettingsApi)) {
-    wp_die('Please don\'t load this file outside the WpSettingsApi object.');
+    wp_die("Please don't load this file outside the WpSettingsApi object.");
 }
 
 ?>
@@ -30,6 +30,12 @@ title="WP Settings API version &ldquo;%s&rdquo;" target="_blank">dwnload</a></st
 
         <div class="Dwnload_WP_Settings_Api__notices">
             <h2></h2>
+            <?php
+            // Network Admin doesn't print settings errors for us (wp-admin/options-head.php is site-only).
+            if (method_exists($this, 'isNetworkPage') && $this->isNetworkPage()) {
+                settings_errors();
+            }
+            ?>
         </div><!-- .Dwnload_WP_Settings_Api__notices -->
 
         <div class="Dwnload_WP_Settings_Api__sticky">

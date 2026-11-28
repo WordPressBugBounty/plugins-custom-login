@@ -11,8 +11,17 @@ namespace TheFrosty\WpUtilities\Models;
 class PageTemplate extends BaseModel
 {
 
+    /**
+     * @var string
+     */
     public const FIELD_DESC = 'description';
+    /**
+     * @var string
+     */
     public const FIELD_FILE = 'file';
+    /**
+     * @var string
+     */
     public const FIELD_PATH = 'path';
 
     /**

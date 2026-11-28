@@ -17,8 +17,12 @@ use Symfony\Component\HttpFoundation\Response;
 
 final class ResponseHeaderLocationSame extends Constraint
 {
-    public function __construct(private Request $request, private string $expectedValue)
+    private Request $request;
+    private string $expectedValue;
+    public function __construct(Request $request, string $expectedValue)
     {
+        $this->request = $request;
+        $this->expectedValue = $expectedValue;
     }
 
     public function toString(): string
@@ -52,11 +56,11 @@ final class ResponseHeaderLocationSame extends Constraint
             $url .= '/';
         }
 
-        if (str_starts_with($url, '//')) {
+        if (strncmp($url, '//', strlen('//')) === 0) {
             return \sprintf('%s:%s', $this->request->getScheme(), $url);
         }
 
-        if (str_starts_with($url, '/')) {
+        if (strncmp($url, '/', strlen('/')) === 0) {
             return $this->request->getSchemeAndHttpHost().$url;
         }
 

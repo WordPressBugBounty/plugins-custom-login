@@ -85,15 +85,16 @@ class register_post_type extends Shared\Base {
 	public bool $show_ui;
 
 	/**
-	 * Where to show the post type in the admin menu. To work, `$show_ui` must be true.
-	 *
-	 *   - If true the post type is shown in its own top level menu.
-	 *   - If false, no menu is shown.
-	 *   - If a string of an existing top level menu (eg. 'tools.php' or 'edit.php?post_type=page'), the post type will be placed as a sub-menu of that.
-	 *
-	 * Default is value of `$show_ui`.
-	 */
-	public bool|string $show_in_menu;
+     * Where to show the post type in the admin menu. To work, `$show_ui` must be true.
+     *
+     *   - If true the post type is shown in its own top level menu.
+     *   - If false, no menu is shown.
+     *   - If a string of an existing top level menu (eg. 'tools.php' or 'edit.php?post_type=page'), the post type will be placed as a sub-menu of that.
+     *
+     * Default is value of `$show_ui`.
+     * @var bool|string
+     */
+    public $show_in_menu;
 
 	/**
 	 * Makes this post type available for selection in navigation menus.
@@ -281,13 +282,14 @@ class register_post_type extends Shared\Base {
 	public array $taxonomies;
 
 	/**
-	 * Whether there should be post type archives, or if a string, the archive slug to use.
-	 *
-	 * Will generate the proper rewrite rules if `$rewrite` is enabled.
-	 *
-	 * Default false.
-	 */
-	public bool|string $has_archive;
+     * Whether there should be post type archives, or if a string, the archive slug to use.
+     *
+     * Will generate the proper rewrite rules if `$rewrite` is enabled.
+     *
+     * Default false.
+     * @var bool|string
+     */
+    public $has_archive;
 
 	/**
 	 * Triggers the handling of rewrites for this post type.
@@ -306,17 +308,18 @@ class register_post_type extends Shared\Base {
 	 *     ep_mask?: int,
 	 * }
 	 */
-	public bool|array $rewrite;
+	public $rewrite;
 
 	/**
-	 * Sets the query_var key for this post type.
-	 *
-	 * Defaults to `$post_type` key.
-	 *
-	 *   - If false, a post type cannot be loaded at `?{query_var}={post_slug}`.
-	 *   - If specified as a string, the query `?{query_var_string}={post_slug}` will be valid.
-	 */
-	public string|bool $query_var;
+     * Sets the query_var key for this post type.
+     *
+     * Defaults to `$post_type` key.
+     *
+     *   - If false, a post type cannot be loaded at `?{query_var}={post_slug}`.
+     *   - If specified as a string, the query `?{query_var_string}={post_slug}` will be valid.
+     * @var bool|string
+     */
+    public $query_var;
 
 	/**
 	 * Whether to allow this post type to be exported.
@@ -348,17 +351,18 @@ class register_post_type extends Shared\Base {
 	public array $template;
 
 	/**
-	 * Whether the block template should be locked if `$template` is set.
-	 *
-	 *   - If set to 'all', the user is unable to insert new blocks, move existing blocks and delete blocks.
-	 *   - If set to 'insert', the user is able to move existing blocks but is unable to insert new blocks and delete blocks.
-	 *   - If set to 'contentOnly', the user is only able to edit the content of existing blocks.
-	 *
-	 * Default false.
-	 *
-	 * @phpstan-var self::TEMPLATE_LOCK_*
-	 */
-	public string|false $template_lock;
+     * Whether the block template should be locked if `$template` is set.
+     *
+     *   - If set to 'all', the user is unable to insert new blocks, move existing blocks and delete blocks.
+     *   - If set to 'insert', the user is able to move existing blocks but is unable to insert new blocks and delete blocks.
+     *   - If set to 'contentOnly', the user is only able to edit the content of existing blocks.
+     *
+     * Default false.
+     *
+     * @phpstan-var self::TEMPLATE_LOCK_*
+     * @var string|false
+     */
+    public $template_lock;
 
 	/**
 	 * FOR INTERNAL USE ONLY! True if this post type is a native or "built-in" post_type.

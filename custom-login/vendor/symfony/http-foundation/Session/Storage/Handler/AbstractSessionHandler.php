@@ -24,9 +24,24 @@ abstract class AbstractSessionHandler implements \SessionHandlerInterface, \Sess
 {
     private string $sessionName;
     private string $prefetchId;
-    private string $prefetchData;
+    /**
+     * @var string|false
+     */
+    private $prefetchData;
+    private ?\Throwable $prefetchError = null;
     private ?string $newSessionId = null;
+    private ?string $readSessionId = null;
     private string $igbinaryEmptyData;
+
+    public function __serialize(): array
+    {
+        throw new \BadMethodCallException('Cannot serialize '.static::class);
+    }
+
+    public function __unserialize(array $data): void
+    {
+        throw new \BadMethodCallException('Cannot unserialize '.static::class);
+    }
 
     public function open(string $savePath, string $sessionName): bool
     {
@@ -38,28 +53,56 @@ abstract class AbstractSessionHandler implements \SessionHandlerInterface, \Sess
         return true;
     }
 
-    abstract protected function doRead(#[\SensitiveParameter] string $sessionId): string;
-
-    abstract protected function doWrite(#[\SensitiveParameter] string $sessionId, string $data): bool;
-
-    abstract protected function doDestroy(#[\SensitiveParameter] string $sessionId): bool;
-
-    public function validateId(#[\SensitiveParameter] string $sessionId): bool
+    public function create_sid(): string
     {
-        $this->prefetchData = $this->read($sessionId);
+        if (!session_create_id()) {
+            throw new \RuntimeException('Unable to create a session ID.');
+        }
+        return session_create_id();
+    }
+
+    /**
+     * @return string|false
+     */
+    abstract protected function doRead(string $sessionId);
+
+    abstract protected function doWrite(string $sessionId, string $data): bool;
+
+    abstract protected function doDestroy(string $sessionId): bool;
+
+    public function validateId(string $sessionId): bool
+    {
+        // Reporting a failed read as an invalid ID would make PHP issue a new ID and cookie, orphaning the session.
+        // Keep the ID instead and let the failure surface from read().
+        try {
+            $this->prefetchData = $this->read($sessionId);
+        } catch (\Throwable $e) {
+            $this->prefetchData = false;
+            $this->prefetchError = $e;
+        }
         $this->prefetchId = $sessionId;
 
         return '' !== $this->prefetchData;
     }
 
-    public function read(#[\SensitiveParameter] string $sessionId): string
+    /**
+     * @return string|false
+     */
+    public function read(string $sessionId)
     {
+        $this->readSessionId = $sessionId;
+
         if (isset($this->prefetchId)) {
             $prefetchId = $this->prefetchId;
             $prefetchData = $this->prefetchData;
+            $prefetchError = $this->prefetchError;
             unset($this->prefetchId, $this->prefetchData);
+            $this->prefetchError = null;
 
             if ($prefetchId === $sessionId || '' === $prefetchData) {
+                if ($prefetchError) {
+                    throw $prefetchError;
+                }
                 $this->newSessionId = '' === $prefetchData ? $sessionId : null;
 
                 return $prefetchData;
@@ -72,7 +115,7 @@ abstract class AbstractSessionHandler implements \SessionHandlerInterface, \Sess
         return $data;
     }
 
-    public function updateTimestamp(#[\SensitiveParameter] string $sessionId, string $data): bool
+    public function updateTimestamp(string $sessionId, string $data): bool
     {
         $this->igbinaryEmptyData ??= \function_exists('igbinary_serialize') ? igbinary_serialize([]) : '';
         if ('' === $data || $this->igbinaryEmptyData === $data) {
@@ -82,7 +125,7 @@ abstract class AbstractSessionHandler implements \SessionHandlerInterface, \Sess
         return true;
     }
 
-    public function write(#[\SensitiveParameter] string $sessionId, string $data): bool
+    public function write(string $sessionId, string $data): bool
     {
         // see https://github.com/igbinary/igbinary/issues/146
         $this->igbinaryEmptyData ??= \function_exists('igbinary_serialize') ? igbinary_serialize([]) : '';
@@ -94,9 +137,10 @@ abstract class AbstractSessionHandler implements \SessionHandlerInterface, \Sess
         return $this->doWrite($sessionId, $data);
     }
 
-    public function destroy(#[\SensitiveParameter] string $sessionId): bool
+    public function destroy(string $sessionId): bool
     {
-        if (!headers_sent() && filter_var(\ini_get('session.use_cookies'), \FILTER_VALIDATE_BOOL)) {
+        // only the handler that read the session manages its cookie, e.g. not the write-only handler of MigratingSessionHandler
+        if ($this->readSessionId === $sessionId && !headers_sent() && filter_var(\ini_get('session.use_cookies'), \FILTER_VALIDATE_BOOL)) {
             if (!isset($this->sessionName)) {
                 throw new \LogicException(\sprintf('Session name cannot be empty, did you forget to call "parent::open()" in "%s"?.', static::class));
             }

@@ -14,10 +14,25 @@ use TheFrosty\WpUtilities\Models\BaseModel;
 class Style extends BaseModel
 {
 
+    /**
+     * @var string
+     */
     public const HANDLE = 'handle';
+    /**
+     * @var string
+     */
     public const SRC = 'src';
+    /**
+     * @var string
+     */
     public const DEPENDENCIES = 'dependencies';
+    /**
+     * @var string
+     */
     public const VERSION = 'version';
+    /**
+     * @var string
+     */
     public const MEDIA = 'media';
 
     /**
@@ -85,7 +100,7 @@ class Style extends BaseModel
 
     /**
      * Get Style dependencies array.
-     * @return array
+     * @return string[]
      */
     public function getDependencies(): array
     {

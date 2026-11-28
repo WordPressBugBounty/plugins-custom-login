@@ -18,7 +18,7 @@ final class Init implements IteratorAggregate
      * A container for objects that have been initiated.
      * @var array $initiated
      */
-    protected array $initiated = [];
+    private array $initiated = [];
 
     /**
      * A container for objects that implement WpHooksInterface.
@@ -88,13 +88,13 @@ final class Init implements IteratorAggregate
      */
     public function getWpHookObject(string $class_name): ?WpHooksInterface
     {
-        $wp_hooks = $this->getWpHooks();
-        foreach ($wp_hooks as $object) {
+        $found = null;
+        foreach ($this->wp_hooks as $object) {
             if (get_class($object) === $class_name) {
-                return $object;
+                $found = $object;
+                break;
             }
         }
-
-        return null;
+        return $found;
     }
 }

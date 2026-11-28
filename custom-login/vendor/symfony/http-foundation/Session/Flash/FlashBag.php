@@ -18,15 +18,19 @@ namespace Symfony\Component\HttpFoundation\Session\Flash;
  */
 class FlashBag implements FlashBagInterface
 {
+    /**
+     * @var string
+     */
+    private string $storageKey = '_symfony_flashes';
     private string $name = 'flashes';
     private array $flashes = [];
 
     /**
      * @param string $storageKey The key used to store flashes in the session
      */
-    public function __construct(
-        private string $storageKey = '_symfony_flashes',
-    ) {
+    public function __construct(string $storageKey = '_symfony_flashes')
+    {
+        $this->storageKey = $storageKey;
     }
 
     public function getName(): string
@@ -44,7 +48,10 @@ class FlashBag implements FlashBagInterface
         $this->flashes = &$flashes;
     }
 
-    public function add(string $type, mixed $message): void
+    /**
+     * @param mixed $message
+     */
+    public function add(string $type, $message): void
     {
         $this->flashes[$type][] = $message;
     }
@@ -80,7 +87,10 @@ class FlashBag implements FlashBagInterface
         return $return;
     }
 
-    public function set(string $type, string|array $messages): void
+    /**
+     * @param mixed[]|string $messages
+     */
+    public function set(string $type, $messages): void
     {
         $this->flashes[$type] = (array) $messages;
     }
@@ -105,7 +115,10 @@ class FlashBag implements FlashBagInterface
         return $this->storageKey;
     }
 
-    public function clear(): mixed
+    /**
+     * @return mixed
+     */
+    public function clear()
     {
         return $this->all();
     }

@@ -1,4 +1,6 @@
-<?php declare(strict_types=1);
+<?php
+
+declare(strict_types=1);
 
 namespace TheFrosty\WpUtilities\WpAdmin\Dashboard;
 
@@ -8,17 +10,34 @@ use function strtolower;
 
 /**
  * Class Widget
- *
  * @package TheFrosty\WpUtilities\WpAdmin\Dashboard
  */
 class Widget extends BaseModel
 {
 
+    /**
+     * @var string
+     */
     public const FEED_URL = 'feed_url';
+    /**
+     * @var string
+     */
     public const TYPE = 'type';
+    /**
+     * @var string
+     */
     public const TYPE_REST = 'rest';
+    /**
+     * @var string
+     */
     public const TYPE_RSS = 'rss';
+    /**
+     * @var string
+     */
     public const WIDGET_ID = 'widget_id';
+    /**
+     * @var string
+     */
     public const WIDGET_NAME = 'widget_name';
 
     /** @var string $feed_url */
@@ -78,6 +97,7 @@ class Widget extends BaseModel
         if (!in_array(strtolower($type), [self::TYPE_REST, self::TYPE_RSS], true)) {
             return;
         }
+
         $this->type = $type;
     }
 

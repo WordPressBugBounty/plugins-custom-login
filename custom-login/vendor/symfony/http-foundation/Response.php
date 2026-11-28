@@ -107,12 +107,6 @@ class Response
 
     public ResponseHeaderBag $headers;
 
-    protected string $content;
-    protected string $version;
-    protected int $statusCode;
-    protected string $statusText;
-    protected ?string $charset = null;
-
     /**
      * Status codes translation table.
      *
@@ -189,6 +183,12 @@ class Response
         511 => 'Network Authentication Required',                             // RFC6585
     ];
 
+    protected string $content;
+    protected string $version;
+    protected int $statusCode;
+    protected string $statusText;
+    protected ?string $charset = null;
+
     /**
      * Tracks headers already sent in informational responses.
      */
@@ -198,10 +198,11 @@ class Response
      * @param int $status The HTTP status code (200 "OK" by default)
      *
      * @throws \InvalidArgumentException When the HTTP status code is not valid
+     * @param mixed[]|\Symfony\Component\HttpFoundation\ResponseHeaderBag $headers
      */
-    public function __construct(?string $content = '', int $status = 200, array $headers = [])
+    public function __construct(?string $content = '', int $status = 200, $headers = [])
     {
-        $this->headers = new ResponseHeaderBag($headers);
+        self::setHeaders($this, $headers instanceof ResponseHeaderBag ? $headers : new ResponseHeaderBag($headers));
         $this->setContent($content);
         $this->setStatusCode($status);
         $this->setProtocolVersion('1.0');
@@ -229,7 +230,7 @@ class Response
      */
     public function __clone()
     {
-        $this->headers = clone $this->headers;
+        self::setHeaders($this, clone $this->headers);
     }
 
     /**
@@ -241,7 +242,7 @@ class Response
      *
      * @return $this
      */
-    public function prepare(Request $request): static
+    public function prepare(Request $request)
     {
         $headers = $this->headers;
 
@@ -290,7 +291,7 @@ class Response
         }
 
         // Check if we need to send extra expire info headers
-        if ('1.0' == $this->getProtocolVersion() && str_contains($headers->get('Cache-Control', ''), 'no-cache')) {
+        if ('1.0' == $this->getProtocolVersion() && strpos($headers->get('Cache-Control', ''), 'no-cache') !== false) {
             $headers->set('pragma', 'no-cache');
             $headers->set('expires', -1);
         }
@@ -313,14 +314,13 @@ class Response
      *
      * @return $this
      */
-    public function sendHeaders(?int $statusCode = null): static
+    public function sendHeaders(?int $statusCode = null)
     {
         // headers have already been sent by the developer
         if (headers_sent()) {
             if (!\in_array(\PHP_SAPI, ['cli', 'phpdbg', 'embed'], true)) {
                 $statusCode ??= $this->statusCode;
-                trigger_deprecation('symfony/http-foundation', '7.4', 'Trying to use "%s::sendHeaders()" after headers have already been sent is deprecated and will throw a PHP warning in 8.0. Use a "StreamedResponse" instead.', static::class);
-                // header(\sprintf('HTTP/%s %s %s', $this->version, $statusCode, $this->statusText), true, $statusCode);
+                header(\sprintf('HTTP/%s %s %s', $this->version, $statusCode, $this->statusText), true, $statusCode);
             }
 
             return $this;
@@ -383,7 +383,7 @@ class Response
      *
      * @return $this
      */
-    public function sendContent(): static
+    public function sendContent()
     {
         echo $this->content;
 
@@ -397,7 +397,7 @@ class Response
      *
      * @return $this
      */
-    public function send(bool $flush = true): static
+    public function send(bool $flush = true)
     {
         $this->sendHeaders();
         $this->sendContent();
@@ -423,7 +423,7 @@ class Response
      *
      * @return $this
      */
-    public function setContent(?string $content): static
+    public function setContent(?string $content)
     {
         $this->content = $content ?? '';
 
@@ -432,8 +432,9 @@ class Response
 
     /**
      * Gets the current response content.
+     * @return string|false
      */
-    public function getContent(): string|false
+    public function getContent()
     {
         return $this->content;
     }
@@ -445,7 +446,7 @@ class Response
      *
      * @final
      */
-    public function setProtocolVersion(string $version): static
+    public function setProtocolVersion(string $version)
     {
         $this->version = $version;
 
@@ -474,20 +475,14 @@ class Response
      *
      * @final
      */
-    public function setStatusCode(int $code, ?string $text = null): static
+    public function setStatusCode(int $code, ?string $text = null)
     {
         $this->statusCode = $code;
         if ($this->isInvalid()) {
             throw new \InvalidArgumentException(\sprintf('The HTTP status code "%s" is not valid.', $code));
         }
 
-        if (null === $text) {
-            $this->statusText = self::$statusTexts[$code] ?? 'unknown status';
-
-            return $this;
-        }
-
-        $this->statusText = $text;
+        $this->statusText = $text ?? self::$statusTexts[$code] ?? 'unknown status';
 
         return $this;
     }
@@ -509,7 +504,7 @@ class Response
      *
      * @final
      */
-    public function setCharset(string $charset): static
+    public function setCharset(string $charset)
     {
         $this->charset = $charset;
 
@@ -590,7 +585,7 @@ class Response
      *
      * @final
      */
-    public function setPrivate(): static
+    public function setPrivate()
     {
         $this->headers->removeCacheControlDirective('public');
         $this->headers->addCacheControlDirective('private');
@@ -607,7 +602,7 @@ class Response
      *
      * @final
      */
-    public function setPublic(): static
+    public function setPublic()
     {
         $this->headers->addCacheControlDirective('public');
         $this->headers->removeCacheControlDirective('private');
@@ -622,7 +617,7 @@ class Response
      *
      * @final
      */
-    public function setImmutable(bool $immutable = true): static
+    public function setImmutable(bool $immutable = true)
     {
         if ($immutable) {
             $this->headers->addCacheControlDirective('immutable');
@@ -677,7 +672,7 @@ class Response
      *
      * @final
      */
-    public function setDate(\DateTimeInterface $date): static
+    public function setDate(\DateTimeInterface $date)
     {
         $date = \DateTimeImmutable::createFromInterface($date);
         $date = $date->setTimezone(new \DateTimeZone('UTC'));
@@ -705,7 +700,7 @@ class Response
      *
      * @return $this
      */
-    public function expire(): static
+    public function expire()
     {
         if ($this->isFresh()) {
             $this->headers->set('Age', $this->getMaxAge());
@@ -724,7 +719,7 @@ class Response
     {
         try {
             return $this->headers->getDate('Expires');
-        } catch (\RuntimeException) {
+        } catch (\RuntimeException $exception) {
             // according to RFC 2616 invalid date formats (e.g. "0" and "-1") must be treated as in the past
             return \DateTimeImmutable::createFromFormat('U', time() - 172800);
         }
@@ -739,7 +734,7 @@ class Response
      *
      * @final
      */
-    public function setExpires(?\DateTimeInterface $date): static
+    public function setExpires(?\DateTimeInterface $date)
     {
         if (null === $date) {
             $this->headers->remove('Expires');
@@ -791,7 +786,7 @@ class Response
      *
      * @final
      */
-    public function setMaxAge(int $value): static
+    public function setMaxAge(int $value)
     {
         $this->headers->addCacheControlDirective('max-age', $value);
 
@@ -807,7 +802,7 @@ class Response
      *
      * @final
      */
-    public function setStaleIfError(int $value): static
+    public function setStaleIfError(int $value)
     {
         $this->headers->addCacheControlDirective('stale-if-error', $value);
 
@@ -823,7 +818,7 @@ class Response
      *
      * @final
      */
-    public function setStaleWhileRevalidate(int $value): static
+    public function setStaleWhileRevalidate(int $value)
     {
         $this->headers->addCacheControlDirective('stale-while-revalidate', $value);
 
@@ -839,7 +834,7 @@ class Response
      *
      * @final
      */
-    public function setSharedMaxAge(int $value): static
+    public function setSharedMaxAge(int $value)
     {
         $this->setPublic();
         $this->headers->addCacheControlDirective('s-maxage', $value);
@@ -873,7 +868,7 @@ class Response
      *
      * @final
      */
-    public function setTtl(int $seconds): static
+    public function setTtl(int $seconds)
     {
         $this->setSharedMaxAge($this->getAge() + $seconds);
 
@@ -889,7 +884,7 @@ class Response
      *
      * @final
      */
-    public function setClientTtl(int $seconds): static
+    public function setClientTtl(int $seconds)
     {
         $this->setMaxAge($this->getAge() + $seconds);
 
@@ -917,7 +912,7 @@ class Response
      *
      * @final
      */
-    public function setLastModified(?\DateTimeInterface $date): static
+    public function setLastModified(?\DateTimeInterface $date)
     {
         if (null === $date) {
             $this->headers->remove('Last-Modified');
@@ -952,16 +947,16 @@ class Response
      *
      * @final
      */
-    public function setEtag(?string $etag, bool $weak = false): static
+    public function setEtag(?string $etag, bool $weak = false)
     {
         if (null === $etag) {
             $this->headers->remove('Etag');
         } else {
-            if (!str_starts_with($etag, '"')) {
+            if (strncmp($etag, '"', strlen('"')) !== 0) {
                 $etag = '"'.$etag.'"';
             }
 
-            $this->headers->set('ETag', (true === $weak ? 'W/' : '').$etag);
+            $this->headers->set('ETag', ($weak ? 'W/' : '').$etag);
         }
 
         return $this;
@@ -978,7 +973,7 @@ class Response
      *
      * @final
      */
-    public function setCache(array $options): static
+    public function setCache(array $options)
     {
         if ($diff = array_diff(array_keys($options), array_keys(self::HTTP_RESPONSE_CACHE_CONTROL_DIRECTIVES))) {
             throw new \InvalidArgumentException(\sprintf('Response does not support the following options: "%s".', implode('", "', $diff)));
@@ -1049,7 +1044,7 @@ class Response
      *
      * @final
      */
-    public function setNotModified(): static
+    public function setNotModified()
     {
         $this->setStatusCode(304);
         $this->setContent(null);
@@ -1099,8 +1094,9 @@ class Response
      * @return $this
      *
      * @final
+     * @param mixed[]|string $headers
      */
-    public function setVary(string|array $headers, bool $replace = true): static
+    public function setVary($headers, bool $replace = true)
     {
         $this->headers->set('Vary', $headers, $replace);
 
@@ -1128,13 +1124,13 @@ class Response
 
         if (($ifNoneMatchEtags = $request->getETags()) && (null !== $etag = $this->getEtag())) {
             if (0 == strncmp($etag, 'W/', 2)) {
-                $etag = substr($etag, 2);
+                $etag = (string) substr($etag, 2);
             }
 
             // Use weak comparison as per https://tools.ietf.org/html/rfc7232#section-3.2.
             foreach ($ifNoneMatchEtags as $ifNoneMatchEtag) {
                 if (0 == strncmp($ifNoneMatchEtag, 'W/', 2)) {
-                    $ifNoneMatchEtag = substr($ifNoneMatchEtag, 2);
+                    $ifNoneMatchEtag = (string) substr($ifNoneMatchEtag, 2);
                 }
 
                 if ($ifNoneMatchEtag === $etag || '*' === $ifNoneMatchEtag) {
@@ -1145,7 +1141,11 @@ class Response
         }
         // Only do If-Modified-Since date comparison when If-None-Match is not present as per https://tools.ietf.org/html/rfc7232#section-3.3.
         elseif ($modifiedSince && $lastModified) {
-            $notModified = strtotime($modifiedSince) >= strtotime($lastModified);
+            try {
+                $notModified = $request->headers->getDate('If-Modified-Since') >= $this->getLastModified();
+            } catch (\RuntimeException $exception) {
+                // invalid dates are ignored, as RFC 9110 Section 13.1.3 says for If-Modified-Since
+            }
         }
 
         if ($notModified) {
@@ -1314,10 +1314,19 @@ class Response
      */
     protected function ensureIEOverSSLCompatibility(Request $request): void
     {
-        if (false !== stripos($this->headers->get('Content-Disposition') ?? '', 'attachment') && 1 == preg_match('/MSIE (.*?);/i', $request->server->get('HTTP_USER_AGENT') ?? '', $match) && true === $request->isSecure()) {
+        if (false !== stripos($this->headers->get('Content-Disposition') ?? '', 'attachment') && 1 == preg_match('/MSIE (.*?);/i', $request->server->get('HTTP_USER_AGENT') ?? '', $match) && $request->isSecure()) {
             if ((int) preg_replace('/(MSIE )(.*?);/', '$2', $match[0]) < 9) {
                 $this->headers->remove('Cache-Control');
             }
         }
+    }
+
+    private static function setHeaders(self $response, ResponseHeaderBag $headers): void
+    {
+        static $r;
+
+        $r ??= new \ReflectionProperty(self::class, 'headers');
+
+        $r->setRawValue($response, $headers);
     }
 }

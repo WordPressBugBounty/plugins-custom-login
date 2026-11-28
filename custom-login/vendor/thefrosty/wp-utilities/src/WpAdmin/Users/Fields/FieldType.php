@@ -29,7 +29,7 @@ trait FieldType
         return sprintf(
             '<input type="hidden" name="%2$s" value="off">
 <input type="%1$s" name="%2$s" id="wp_utilities_%2$s" value="1" class="regular-text"%3$s>%4$s',
-            esc_attr(Type::CHECKBOX->value),
+            esc_attr(Type::CHECKBOX),
             esc_attr($field->getName()),
             checked(UserMetaFieldRegistrar::getUserMeta($user->ID, $field->getName()), '1', false),
             $this->getDescription($field),
@@ -46,7 +46,7 @@ trait FieldType
     {
         return sprintf(
             '<input type="%1$s" name="%2$s" id="wp_utilities_%2$s" value="%3$s" class="regular-text">%4$s',
-            esc_attr(Type::TEXT->value),
+            esc_attr(Type::TEXT),
             esc_attr($field->getName()),
             esc_attr(UserMetaFieldRegistrar::getUserMeta($user->ID, $field->getName())),
             $this->getDescription($field),

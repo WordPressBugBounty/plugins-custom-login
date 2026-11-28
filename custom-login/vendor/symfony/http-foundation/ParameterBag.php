@@ -24,11 +24,15 @@ use Symfony\Component\HttpFoundation\Exception\UnexpectedValueException;
 class ParameterBag implements \IteratorAggregate, \Countable
 {
     /**
+     * @var array<string, mixed>
+     */
+    protected array $parameters = [];
+    /**
      * @param array<string, mixed> $parameters
      */
-    public function __construct(
-        protected array $parameters = [],
-    ) {
+    public function __construct(array $parameters = [])
+    {
+        $this->parameters = $parameters;
     }
 
     /**
@@ -85,12 +89,19 @@ class ParameterBag implements \IteratorAggregate, \Countable
         $this->parameters = array_replace($this->parameters, $parameters);
     }
 
-    public function get(string $key, mixed $default = null): mixed
+    /**
+     * @param mixed $default
+     * @return mixed
+     */
+    public function get(string $key, $default = null)
     {
         return \array_key_exists($key, $this->parameters) ? $this->parameters[$key] : $default;
     }
 
-    public function set(string $key, mixed $value): void
+    /**
+     * @param mixed $value
+     */
+    public function set(string $key, $value): void
     {
         $this->parameters[$key] = $value;
     }
@@ -149,7 +160,7 @@ class ParameterBag implements \IteratorAggregate, \Countable
     public function getString(string $key, string $default = ''): string
     {
         $value = $this->get($key, $default);
-        if (!\is_scalar($value) && !$value instanceof \Stringable) {
+        if (!\is_scalar($value) && !(is_object($value) && method_exists($value, '__toString'))) {
             throw new UnexpectedValueException(\sprintf('Parameter value "%s" cannot be converted to "string".', $key));
         }
 
@@ -163,7 +174,10 @@ class ParameterBag implements \IteratorAggregate, \Countable
      */
     public function getInt(string $key, int $default = 0): int
     {
-        return $this->filter($key, $default, \FILTER_VALIDATE_INT, ['flags' => \FILTER_REQUIRE_SCALAR]);
+        if ($this->filter($key, $default, \FILTER_VALIDATE_INT, ['flags' => \FILTER_REQUIRE_SCALAR | \FILTER_NULL_ON_FAILURE]) === null) {
+            throw new UnexpectedValueException(\sprintf('Parameter value "%s" cannot be converted to "int".', $key));
+        }
+        return $this->filter($key, $default, \FILTER_VALIDATE_INT, ['flags' => \FILTER_REQUIRE_SCALAR | \FILTER_NULL_ON_FAILURE]);
     }
 
     /**
@@ -173,7 +187,10 @@ class ParameterBag implements \IteratorAggregate, \Countable
      */
     public function getBoolean(string $key, bool $default = false): bool
     {
-        return $this->filter($key, $default, \FILTER_VALIDATE_BOOL, ['flags' => \FILTER_REQUIRE_SCALAR]);
+        if ($this->filter($key, $default, \FILTER_VALIDATE_BOOL, ['flags' => \FILTER_REQUIRE_SCALAR | \FILTER_NULL_ON_FAILURE]) === null) {
+            throw new UnexpectedValueException(\sprintf('Parameter value "%s" cannot be converted to "bool".', $key));
+        }
+        return $this->filter($key, $default, \FILTER_VALIDATE_BOOL, ['flags' => \FILTER_REQUIRE_SCALAR | \FILTER_NULL_ON_FAILURE]);
     }
 
     /**
@@ -192,9 +209,7 @@ class ParameterBag implements \IteratorAggregate, \Countable
      */
     public function getEnum(string $key, string $class, ?\BackedEnum $default = null): ?\BackedEnum
     {
-        $value = $this->get($key);
-
-        if (null === $value) {
+        if (null === $value = $this->get($key)) {
             return $default;
         }
 
@@ -209,19 +224,21 @@ class ParameterBag implements \IteratorAggregate, \Countable
      * Filter key.
      *
      * @param int                                     $filter  FILTER_* constant
-     * @param int|array{flags?: int, options?: array} $options Flags from FILTER_* constants
+     * @param mixed $options Flags from FILTER_* constants
      *
      * @see https://php.net/filter-var
      *
      * @throws UnexpectedValueException if the parameter value is a non-stringable object
      * @throws UnexpectedValueException if the parameter value is invalid and \FILTER_NULL_ON_FAILURE is not set
+     * @param mixed $default
+     * @return mixed
      */
-    public function filter(string $key, mixed $default = null, int $filter = \FILTER_DEFAULT, mixed $options = []): mixed
+    public function filter(string $key, $default = null, int $filter = \FILTER_DEFAULT, $options = [])
     {
         $value = $this->get($key, $default);
 
         // Always turn $options into an array - this allows filter_var option shortcuts.
-        if (!\is_array($options) && $options) {
+        if (!\is_array($options)) {
             $options = ['flags' => $options];
         }
 
@@ -230,7 +247,7 @@ class ParameterBag implements \IteratorAggregate, \Countable
             $options['flags'] = \FILTER_REQUIRE_ARRAY;
         }
 
-        if (\is_object($value) && !$value instanceof \Stringable) {
+        if (\is_object($value) && !method_exists($value, '__toString')) {
             throw new UnexpectedValueException(\sprintf('Parameter value "%s" cannot be filtered.', $key));
         }
 
@@ -242,9 +259,26 @@ class ParameterBag implements \IteratorAggregate, \Countable
         $nullOnFailure = $options['flags'] & \FILTER_NULL_ON_FAILURE;
         $options['flags'] |= \FILTER_NULL_ON_FAILURE;
 
-        $value = filter_var($value, $filter, $options);
+        $invalid = false;
+        $forceArray = !\is_array($value) && ($options['flags'] & \FILTER_FORCE_ARRAY) && !($options['flags'] & \FILTER_REQUIRE_ARRAY);
 
-        if (null !== $value || $nullOnFailure) {
+        if (!$nullOnFailure && \is_array($value) && $value && !($options['flags'] & \FILTER_REQUIRE_SCALAR) && ($options['flags'] & (\FILTER_REQUIRE_ARRAY | \FILTER_FORCE_ARRAY))) {
+            $options['flags'] &= ~(\FILTER_REQUIRE_ARRAY | \FILTER_FORCE_ARRAY);
+            $value = self::filterArray($value, $filter, $options, $invalid);
+        } else {
+            if ($forceArray) {
+                $options['flags'] &= ~\FILTER_FORCE_ARRAY;
+            }
+
+            $value = filter_var($value, $filter, $options);
+            $invalid = null === $value;
+
+            if ($forceArray) {
+                $value = [$value];
+            }
+        }
+
+        if (!$invalid || $nullOnFailure) {
             return $value;
         }
 
@@ -267,5 +301,32 @@ class ParameterBag implements \IteratorAggregate, \Countable
     public function count(): int
     {
         return \count($this->parameters);
+    }
+
+    private static function filterArray(array $value, int $filter, array $options, bool &$invalid, array &$references = []): array
+    {
+        foreach ($value as $key => $item) {
+            if (!\is_array($item)) {
+                $value[$key] = filter_var($item, $filter, $options);
+                $invalid = $invalid || null === $value[$key];
+                continue;
+            }
+
+            $id = ($nullsafeVariable1 = \ReflectionReference::fromArrayElement($value, $key)) ? $nullsafeVariable1->getId() : null;
+            if (null !== $id && isset($references[$id])) {
+                continue;
+            }
+            if (null !== $id) {
+                $references[$id] = true;
+            }
+
+            $value[$key] = self::filterArray($item, $filter, $options, $invalid, $references);
+
+            if (null !== $id) {
+                unset($references[$id]);
+            }
+        }
+
+        return $value;
     }
 }

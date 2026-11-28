@@ -35,7 +35,7 @@ class StreamedResponse extends Response
      * @param callable|iterable<string>|null $callbackOrChunks
      * @param int                            $status           The HTTP status code (200 "OK" by default)
      */
-    public function __construct(callable|iterable|null $callbackOrChunks = null, int $status = 200, array $headers = [])
+    public function __construct($callbackOrChunks = null, int $status = 200, array $headers = [])
     {
         parent::__construct(null, $status, $headers);
 
@@ -50,8 +50,9 @@ class StreamedResponse extends Response
 
     /**
      * @param iterable<string> $chunks
+     * @return static
      */
-    public function setChunks(iterable $chunks): static
+    public function setChunks(iterable $chunks)
     {
         $this->callback = static function () use ($chunks): void {
             foreach ($chunks as $chunk) {
@@ -69,9 +70,9 @@ class StreamedResponse extends Response
      *
      * @return $this
      */
-    public function setCallback(callable $callback): static
+    public function setCallback(callable $callback)
     {
-        $this->callback = $callback(...);
+        $this->callback = \Closure::fromCallable($callback);
 
         return $this;
     }
@@ -82,7 +83,7 @@ class StreamedResponse extends Response
             return null;
         }
 
-        return ($this->callback)(...);
+        return \Closure::fromCallable($this->callback);
     }
 
     /**
@@ -92,7 +93,7 @@ class StreamedResponse extends Response
      *
      * @return $this
      */
-    public function sendHeaders(?int $statusCode = null): static
+    public function sendHeaders(?int $statusCode = null)
     {
         if ($this->headersSent) {
             return $this;
@@ -110,7 +111,7 @@ class StreamedResponse extends Response
      *
      * @return $this
      */
-    public function sendContent(): static
+    public function sendContent()
     {
         if ($this->streamed) {
             return $this;
@@ -132,7 +133,7 @@ class StreamedResponse extends Response
      *
      * @throws \LogicException when the content is not null
      */
-    public function setContent(?string $content): static
+    public function setContent(?string $content)
     {
         if (null !== $content) {
             throw new \LogicException('The content cannot be set on a StreamedResponse instance.');
@@ -143,7 +144,10 @@ class StreamedResponse extends Response
         return $this;
     }
 
-    public function getContent(): string|false
+    /**
+     * @return string|false
+     */
+    public function getContent()
     {
         return false;
     }

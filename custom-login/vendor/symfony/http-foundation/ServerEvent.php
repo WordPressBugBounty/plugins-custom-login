@@ -22,6 +22,26 @@ namespace Symfony\Component\HttpFoundation;
 class ServerEvent implements \IteratorAggregate
 {
     /**
+     * @var string|iterable<string>
+     */
+    private $data;
+    /**
+     * @var string|null
+     */
+    private ?string $type = null;
+    /**
+     * @var int|null
+     */
+    private ?int $retry = null;
+    /**
+     * @var string|null
+     */
+    private ?string $id = null;
+    /**
+     * @var string|null
+     */
+    private ?string $comment = null;
+    /**
      * @param string|iterable<string> $data    The event data field for the message
      * @param string|null             $type    The event type
      * @param int|null                $retry   The number of milliseconds the client should wait
@@ -29,24 +49,28 @@ class ServerEvent implements \IteratorAggregate
      * @param string|null             $id      The event ID to set the EventSource object's last event ID value
      * @param string|null             $comment The event comment
      */
-    public function __construct(
-        private string|iterable $data,
-        private ?string $type = null,
-        private ?int $retry = null,
-        private ?string $id = null,
-        private ?string $comment = null,
-    ) {
+    public function __construct($data, ?string $type = null, ?int $retry = null, ?string $id = null, ?string $comment = null)
+    {
+        $this->data = $data;
+        $this->type = $type;
+        $this->retry = $retry;
+        $this->id = $id;
+        $this->comment = $comment;
     }
 
-    public function getData(): iterable|string
+    /**
+     * @return iterable|string
+     */
+    public function getData()
     {
         return $this->data;
     }
 
     /**
      * @return $this
+     * @param iterable|string $data
      */
-    public function setData(iterable|string $data): static
+    public function setData($data)
     {
         $this->data = $data;
 
@@ -61,7 +85,7 @@ class ServerEvent implements \IteratorAggregate
     /**
      * @return $this
      */
-    public function setType(string $type): static
+    public function setType(string $type)
     {
         $this->type = $type;
 
@@ -76,7 +100,7 @@ class ServerEvent implements \IteratorAggregate
     /**
      * @return $this
      */
-    public function setRetry(?int $retry): static
+    public function setRetry(?int $retry)
     {
         $this->retry = $retry;
 
@@ -91,7 +115,7 @@ class ServerEvent implements \IteratorAggregate
     /**
      * @return $this
      */
-    public function setId(string $id): static
+    public function setId(string $id)
     {
         $this->id = $id;
 
@@ -103,7 +127,10 @@ class ServerEvent implements \IteratorAggregate
         return $this->comment;
     }
 
-    public function setComment(string $comment): static
+    /**
+     * @return static
+     */
+    public function setComment(string $comment)
     {
         $this->comment = $comment;
 

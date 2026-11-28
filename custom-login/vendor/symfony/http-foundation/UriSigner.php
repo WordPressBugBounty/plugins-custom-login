@@ -23,6 +23,16 @@ use Symfony\Component\HttpFoundation\Exception\UnverifiedSignedUriException;
  */
 class UriSigner
 {
+    private string $secret;
+    /**
+     * @var string
+     */
+    private string $hashParameter = '_hash';
+    /**
+     * @var string
+     */
+    private string $expirationParameter = '_expiration';
+    private ?ClockInterface $clock = null;
     private const STATUS_VALID = 1;
     private const STATUS_INVALID = 2;
     private const STATUS_MISSING = 3;
@@ -33,11 +43,16 @@ class UriSigner
      * @param string $expirationParameter Query string parameter to use for expiration
      */
     public function __construct(
-        #[\SensitiveParameter] private string $secret,
-        private string $hashParameter = '_hash',
-        private string $expirationParameter = '_expiration',
-        private ?ClockInterface $clock = null,
+        #[\SensitiveParameter]
+        string $secret,
+        string $hashParameter = '_hash',
+        string $expirationParameter = '_expiration',
+        ?ClockInterface $clock = null
     ) {
+        $this->secret = $secret;
+        $this->hashParameter = $hashParameter;
+        $this->expirationParameter = $expirationParameter;
+        $this->clock = $clock;
         if (!$secret) {
             throw new \InvalidArgumentException('A non-empty secret is required.');
         }
@@ -57,18 +72,8 @@ class UriSigner
      *
      * The expiration is added as a query string parameter.
      */
-    public function sign(string $uri/* , \DateTimeInterface|\DateInterval|int|null $expiration = null */): string
+    public function sign(string $uri, $expiration = null): string
     {
-        $expiration = null;
-
-        if (1 < \func_num_args()) {
-            $expiration = func_get_arg(1);
-        }
-
-        if (null !== $expiration && !$expiration instanceof \DateTimeInterface && !$expiration instanceof \DateInterval && !\is_int($expiration)) {
-            throw new \TypeError(\sprintf('The second argument of "%s()" must be an instance of "%s" or "%s", an integer or null (%s given).', __METHOD__, \DateTimeInterface::class, \DateInterval::class, get_debug_type($expiration)));
-        }
-
         $url = parse_url($uri);
         $params = [];
 
@@ -115,18 +120,24 @@ class UriSigner
      * @throws UnverifiedSignedUriException If the signature is invalid
      * @throws ExpiredSignedUriException    If the URI has expired
      * @throws SignedUriException
+     * @param string|\Symfony\Component\HttpFoundation\Request $uri
      */
-    public function verify(Request|string $uri): void
+    public function verify($uri): void
     {
         $uri = self::normalize($uri);
         $status = $this->doVerify($uri);
 
-        match ($status) {
-            self::STATUS_VALID => null,
-            self::STATUS_INVALID => throw new UnverifiedSignedUriException(),
-            self::STATUS_EXPIRED => throw new ExpiredSignedUriException(),
-            default => throw new UnsignedUriException(),
-        };
+        switch ($status) {
+            case self::STATUS_VALID:
+                null;
+                break;
+            case self::STATUS_INVALID:
+                throw new UnverifiedSignedUriException();
+            case self::STATUS_EXPIRED:
+                throw new ExpiredSignedUriException();
+            default:
+                throw new UnsignedUriException();
+        }
     }
 
     private function computeHash(string $uri): string
@@ -139,12 +150,12 @@ class UriSigner
         ksort($params, \SORT_STRING);
         $url['query'] = http_build_query($params, '', '&');
 
-        $scheme = isset($url['scheme']) ? $url['scheme'].'://' : '';
+        $scheme = isset($url['scheme']) ? $url['scheme'].'://' : (isset($url['host']) ? '//' : '');
         $host = $url['host'] ?? '';
         $port = isset($url['port']) ? ':'.$url['port'] : '';
         $user = $url['user'] ?? '';
         $pass = isset($url['pass']) ? ':'.$url['pass'] : '';
-        $pass = ($user || $pass) ? "$pass@" : '';
+        $pass = (isset($url['user']) || isset($url['pass'])) ? "$pass@" : '';
         $path = $url['path'] ?? '';
         $query = $url['query'] ? '?'.$url['query'] : '';
         $fragment = isset($url['fragment']) ? '#'.$url['fragment'] : '';
@@ -152,7 +163,10 @@ class UriSigner
         return $scheme.$user.$pass.$host.$port.$path.$query.$fragment;
     }
 
-    private function getExpirationTime(\DateTimeInterface|\DateInterval|int $expiration): string
+    /**
+     * @param \DateInterval|\DateTimeInterface|int $expiration
+     */
+    private function getExpirationTime($expiration): string
     {
         if ($expiration instanceof \DateTimeInterface) {
             return $expiration->format('U');
@@ -167,7 +181,7 @@ class UriSigner
 
     private function now(): \DateTimeImmutable
     {
-        return $this->clock?->now() ?? \DateTimeImmutable::createFromFormat('U', time());
+        return (($nullsafeVariable1 = $this->clock) ? $nullsafeVariable1->now() : null) ?? \DateTimeImmutable::createFromFormat('U', time());
     }
 
     /**
@@ -179,7 +193,7 @@ class UriSigner
         $params = [];
 
         if (isset($url['query'])) {
-            parse_str($url['query'], $params);
+            @parse_str($url['query'], $params);
         }
 
         if (!\is_string($hash = $params[$this->hashParameter] ?? null) || '' === $hash) {
@@ -203,7 +217,10 @@ class UriSigner
         return self::STATUS_EXPIRED;
     }
 
-    private static function normalize(Request|string $uri): string
+    /**
+     * @param string|\Symfony\Component\HttpFoundation\Request $uri
+     */
+    private static function normalize($uri): string
     {
         if ($uri instanceof Request) {
             $qs = ($qs = $uri->server->get('QUERY_STRING')) ? '?'.$qs : '';

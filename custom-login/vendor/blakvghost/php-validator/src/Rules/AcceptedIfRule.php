@@ -17,6 +17,10 @@ use BlakvGhost\PHPValidator\Lang\LangManager;
 class AcceptedIfRule implements Rule
 {
     /**
+     * @var array
+     */
+    protected array $parameters;
+    /**
      * The name of the field being validated.
      *
      * @var string
@@ -35,8 +39,9 @@ class AcceptedIfRule implements Rule
      *
      * @param array $parameters Parameters for the rule, specifying the other field.
      */
-    public function __construct(protected array $parameters)
+    public function __construct(array $parameters)
     {
+        $this->parameters = $parameters;
         // Set the other field from the parameters.
         $this->otherField = $parameters[0] ?? '';
     }

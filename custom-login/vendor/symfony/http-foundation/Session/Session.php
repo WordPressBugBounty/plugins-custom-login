@@ -43,7 +43,7 @@ class Session implements FlashBagAwareSessionInterface, \IteratorAggregate, \Cou
     public function __construct(?SessionStorageInterface $storage = null, ?AttributeBagInterface $attributes = null, ?FlashBagInterface $flashes = null, ?callable $usageReporter = null)
     {
         $this->storage = $storage ?? new NativeSessionStorage();
-        $this->usageReporter = null === $usageReporter ? null : $usageReporter(...);
+        $this->usageReporter = null === $usageReporter ? null : \Closure::fromCallable($usageReporter);
 
         $attributes ??= new AttributeBag();
         $this->attributeName = $attributes->getName();
@@ -64,12 +64,19 @@ class Session implements FlashBagAwareSessionInterface, \IteratorAggregate, \Cou
         return $this->getAttributeBag()->has($name);
     }
 
-    public function get(string $name, mixed $default = null): mixed
+    /**
+     * @param mixed $default
+     * @return mixed
+     */
+    public function get(string $name, $default = null)
     {
         return $this->getAttributeBag()->get($name, $default);
     }
 
-    public function set(string $name, mixed $value): void
+    /**
+     * @param mixed $value
+     */
+    public function set(string $name, $value): void
     {
         $this->getAttributeBag()->set($name, $value);
     }
@@ -84,7 +91,10 @@ class Session implements FlashBagAwareSessionInterface, \IteratorAggregate, \Cou
         $this->getAttributeBag()->replace($attributes);
     }
 
-    public function remove(string $name): mixed
+    /**
+     * @return mixed
+     */
+    public function remove(string $name)
     {
         return $this->getAttributeBag()->remove($name);
     }

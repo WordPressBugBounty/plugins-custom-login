@@ -21,8 +21,10 @@ use Symfony\Component\HttpFoundation\RequestMatcherInterface;
  */
 class HostRequestMatcher implements RequestMatcherInterface
 {
-    public function __construct(private string $regexp)
+    private string $regexp;
+    public function __construct(string $regexp)
     {
+        $this->regexp = $regexp;
     }
 
     public function matches(Request $request): bool

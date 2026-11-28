@@ -17,6 +17,10 @@ use BlakvGhost\PHPValidator\Lang\LangManager;
 class AlphaRule implements Rule
 {
     /**
+     * @var array
+     */
+    protected array $parameters;
+    /**
      * Name of the field being validated.
      *
      * @var string
@@ -28,8 +32,9 @@ class AlphaRule implements Rule
      *
      * @param array $parameters No specific parameters needed for this rule.
      */
-    public function __construct(protected array $parameters)
+    public function __construct(array $parameters)
     {
+        $this->parameters = $parameters;
         // No specific logic needed in the constructor for this rule.
     }
 

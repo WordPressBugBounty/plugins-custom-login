@@ -22,17 +22,26 @@ class_exists(PhpBridgeSessionStorage::class);
  */
 class PhpBridgeSessionStorageFactory implements SessionStorageFactoryInterface
 {
-    public function __construct(
-        private AbstractProxy|\SessionHandlerInterface|null $handler = null,
-        private ?MetadataBag $metaBag = null,
-        private bool $secure = false,
-    ) {
+    /**
+     * @var \SessionHandlerInterface|\Symfony\Component\HttpFoundation\Session\Storage\Proxy\AbstractProxy|null
+     */
+    private $handler = null;
+    private ?MetadataBag $metaBag = null;
+    private bool $secure = false;
+    /**
+     * @param \SessionHandlerInterface|\Symfony\Component\HttpFoundation\Session\Storage\Proxy\AbstractProxy|null $handler
+     */
+    public function __construct($handler = null, ?MetadataBag $metaBag = null, bool $secure = false)
+    {
+        $this->handler = $handler;
+        $this->metaBag = $metaBag;
+        $this->secure = $secure;
     }
 
     public function createStorage(?Request $request): SessionStorageInterface
     {
         $storage = new PhpBridgeSessionStorage($this->handler, $this->metaBag);
-        if ($this->secure && $request?->isSecure()) {
+        if ($this->secure && (($nullsafeVariable1 = $request) ? $nullsafeVariable1->isSecure() : null)) {
             $storage->setOptions(['cookie_secure' => true]);
         }
 

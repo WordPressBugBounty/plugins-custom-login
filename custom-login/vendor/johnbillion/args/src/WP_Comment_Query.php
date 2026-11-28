@@ -159,7 +159,7 @@ class WP_Comment_Query extends Shared\Base implements DateQuery\WithArgs, MetaQu
 	 *
 	 * @var string|array<int,string>
 	 */
-	public string|array $orderby;
+	public $orderby;
 
 	/**
 	 * How to order retrieved comments. Accepts 'ASC', 'DESC'.
@@ -252,7 +252,7 @@ class WP_Comment_Query extends Shared\Base implements DateQuery\WithArgs, MetaQu
 	 *
 	 * @var string|array<int,string>
 	 */
-	public string|array $post_status;
+	public $post_status;
 
 	/**
 	 * Post type or array of post types to retrieve affiliated comments for. Pass 'any' to match any value.
@@ -261,7 +261,7 @@ class WP_Comment_Query extends Shared\Base implements DateQuery\WithArgs, MetaQu
 	 *
 	 * @var string|array<int,string>
 	 */
-	public string|array $post_type;
+	public $post_type;
 
 	/**
 	 * Post name to retrieve affiliated comments for.
@@ -296,7 +296,7 @@ class WP_Comment_Query extends Shared\Base implements DateQuery\WithArgs, MetaQu
 	 *
 	 * @var string|array<int,string>
 	 */
-	public string|array $status;
+	public $status;
 
 	/**
 	 * Include comments of a given type, or array of types. Accepts:
@@ -309,7 +309,7 @@ class WP_Comment_Query extends Shared\Base implements DateQuery\WithArgs, MetaQu
 	 *
 	 * @var string|array<int,string>
 	 */
-	public string|array $type;
+	public $type;
 
 	/**
 	 * Include comments from a given array of comment types.
@@ -337,19 +337,20 @@ class WP_Comment_Query extends Shared\Base implements DateQuery\WithArgs, MetaQu
 	public int $user_id;
 
 	/**
-	 * Whether to include comment descendants in the results.
-	 *
-	 *   - 'threaded' returns a tree, with each comment's children stored in a `children` property on the `WP_Comment` object.
-	 *   - 'flat' returns a flat array of found comments plus their children.
-	 *   - Boolean `false` leaves out descendants.
-	 *
-	 * The parameter is ignored (forced to `false`) when `$fields` is 'ids' or 'counts'.
-	 *
-	 * Default: false.
-	 *
-	 * @phpstan-var self::HIERARCHICAL_*
-	 */
-	public false|string $hierarchical;
+     * Whether to include comment descendants in the results.
+     *
+     *   - 'threaded' returns a tree, with each comment's children stored in a `children` property on the `WP_Comment` object.
+     *   - 'flat' returns a flat array of found comments plus their children.
+     *   - Boolean `false` leaves out descendants.
+     *
+     * The parameter is ignored (forced to `false`) when `$fields` is 'ids' or 'counts'.
+     *
+     * Default: false.
+     *
+     * @phpstan-var self::HIERARCHICAL_*
+     * @var string|false
+     */
+    public $hierarchical;
 
 	/**
 	 * Unique cache key to be produced when this query is stored in an object cache.

@@ -58,9 +58,12 @@ class HeaderUtils
                         "(?:[^"\\\\]|\\\\.)*(?:"|\\\\|$)
                     |
                         # token
-                        [^"'.$quotedSeparators.']+
-                    )+
-                (?<!\s)
+                        [^"\s'.$quotedSeparators.']++
+                    |
+                        # whitespace that is not a separator, only when more of the value follows it,
+                        # so that a value never ends on whitespace and none of it ever has to be given back
+                        [^\S'.$quotedSeparators.']++(?!['.$quotedSeparators.']|$)
+                    )++
             |
                 # separator
                 \s*
@@ -173,17 +176,17 @@ class HeaderUtils
         }
 
         // filenameFallback is not ASCII.
-        if (!preg_match('/^[\x20-\x7e]*$/', $filenameFallback)) {
+        if (!preg_match('/^[\x20-\x7e]*$/D', $filenameFallback)) {
             throw new \InvalidArgumentException('The filename fallback must only contain ASCII characters.');
         }
 
         // percent characters aren't safe in fallback.
-        if (str_contains($filenameFallback, '%')) {
+        if (strpos($filenameFallback, '%') !== false) {
             throw new \InvalidArgumentException('The filename fallback cannot contain the "%" character.');
         }
 
         // path separators aren't allowed in either.
-        if (str_contains($filename, '/') || str_contains($filename, '\\') || str_contains($filenameFallback, '/') || str_contains($filenameFallback, '\\')) {
+        if (strpos($filename, '/') !== false || strpos($filename, '\\') !== false || strpos($filenameFallback, '/') !== false || strpos($filenameFallback, '\\') !== false) {
             throw new \InvalidArgumentException('The filename and the fallback cannot contain the "/" and "\\" characters.');
         }
 
@@ -204,25 +207,25 @@ class HeaderUtils
 
         foreach (explode($separator, $query) as $v) {
             if (false !== $i = strpos($v, "\0")) {
-                $v = substr($v, 0, $i);
+                $v = (string) substr($v, 0, $i);
             }
 
             if (false === $i = strpos($v, '=')) {
                 $k = urldecode($v);
                 $v = '';
             } else {
-                $k = urldecode(substr($v, 0, $i));
-                $v = substr($v, $i);
+                $k = urldecode((string) substr($v, 0, $i));
+                $v = (string) substr($v, $i);
             }
 
             if (false !== $i = strpos($k, "\0")) {
-                $k = substr($k, 0, $i);
+                $k = (string) substr($k, 0, $i);
             }
 
             $k = ltrim($k, ' ');
 
             if ($ignoreBrackets) {
-                $q[$k][] = urldecode(substr($v, 1));
+                $q[$k][] = urldecode((string) substr($v, 1));
 
                 continue;
             }
@@ -230,7 +233,7 @@ class HeaderUtils
             if (false === $i = strpos($k, '[')) {
                 $q[] = bin2hex($k).$v;
             } else {
-                $q[] = bin2hex(substr($k, 0, $i)).rawurlencode(substr($k, $i)).$v;
+                $q[] = bin2hex((string) substr($k, 0, $i)).rawurlencode((string) substr($k, $i)).$v;
             }
         }
 
@@ -238,13 +241,13 @@ class HeaderUtils
             return $q;
         }
 
-        parse_str(implode('&', $q), $q);
+        @parse_str(implode('&', $q), $q);
 
         $query = [];
 
         foreach ($q as $k => $v) {
             if (false !== $i = strpos($k, '_')) {
-                $query[substr_replace($k, hex2bin(substr($k, 0, $i)).'[', 0, 1 + $i)] = $v;
+                $query[substr_replace($k, hex2bin((string) substr($k, 0, $i)).'[', 0, 1 + $i)] = $v;
             } else {
                 $query[hex2bin($k)] = $v;
             }

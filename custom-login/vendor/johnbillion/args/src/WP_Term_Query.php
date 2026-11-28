@@ -28,14 +28,14 @@ class WP_Term_Query extends Shared\Base implements MetaQuery\WithArgs {
 	 *
 	 * @var string|array<int,string>
 	 */
-	public string|array $taxonomy;
+	public $taxonomy;
 
 	/**
 	 * Object ID, or array of object IDs. Results will be limited to terms associated with these objects.
 	 *
 	 * @var int|array<int,int>
 	 */
-	public int|array $object_ids;
+	public $object_ids;
 
 	/**
 	 * Field(s) to order terms by.
@@ -144,21 +144,21 @@ class WP_Term_Query extends Shared\Base implements MetaQuery\WithArgs {
 	 *
 	 * @var string|array<int,string>
 	 */
-	public string|array $name;
+	public $name;
 
 	/**
 	 * Slug or array of slugs to return term(s) for.
 	 *
 	 * @var string|array<int,string>
 	 */
-	public string|array $slug;
+	public $slug;
 
 	/**
 	 * Term taxonomy ID, or array of term taxonomy IDs, to match when querying terms.
 	 *
 	 * @var int|array<int,int>
 	 */
-	public int|array $term_taxonomy_id;
+	public $term_taxonomy_id;
 
 	/**
 	 * Whether to include terms that have non-empty descendants (even if `$hide_empty` is set to true).

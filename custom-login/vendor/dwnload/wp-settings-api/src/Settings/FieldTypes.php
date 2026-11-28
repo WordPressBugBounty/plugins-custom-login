@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Dwnload\WpSettingsApi\Settings;
 
 use Dwnload\WpSettingsApi\Api\Options;
+use Dwnload\WpSettingsApi\Api\SecretsApi;
 use Dwnload\WpSettingsApi\Api\SettingField;
 use function array_map;
 use function array_merge;
@@ -14,9 +15,12 @@ use function esc_attr;
 use function esc_attr__;
 use function esc_html;
 use function esc_html__;
+use function esc_textarea;
 use function implode;
 use function in_array;
 use function is_array;
+use function is_string;
+use function is_wp_error;
 use function ob_get_clean;
 use function ob_start;
 use function preg_match;
@@ -128,11 +132,15 @@ class FieldTypes
     /**
      * @var string
      */
+    public const FIELD_TYPE_SECRET = 'secret';
+    /**
+     * @var string
+     */
     public const FIELD_TYPE_REPEATER = 'repeater';
 
     /**
      * Rebuilds the SettingField object from the incoming `add_settings_field` $args Array.
-     * @param array $args Array of SettingField object parameters
+     * @param array<string, mixed> $args Array of SettingField object parameters
      * @return SettingField
      */
     public function getSettingFieldObject(array $args): SettingField
@@ -198,6 +206,7 @@ value="%5$s"%6$s> <a href="javascript:;" class="button dodelete-%3$s[%4$s]" data
             $output .= $getInputField($value, 0);
             $output .= '</li>';
         }
+
         $output .= '</ul>';
 
         $output .= sprintf(
@@ -207,50 +216,132 @@ value="%5$s"%6$s> <a href="javascript:;" class="button dodelete-%3$s[%4$s]" data
         );
         $output .= $this->getFieldDescription($args);
 
-        echo str_replace($field->getType(), FieldTypes::FIELD_TYPE_TEXT, $output);
+        echo str_replace($field->getType(), self::FIELD_TYPE_TEXT, $output);
     }
 
     /**
      * Renders an input number field.
-     * @param array $args Array of Field object parameters
+     * @param array<string, mixed> $args Array of Field object parameters
      */
     public function number(array $args): void
     {
-        $args[SettingField::TYPE] = FieldTypes::FIELD_TYPE_NUMBER;
-        if (!isset($args[SettingField::ATTRIBUTES]['step'])) {
-            $args[SettingField::ATTRIBUTES]['step'] = 'any';
-        }
+        $args[SettingField::TYPE] = self::FIELD_TYPE_NUMBER;
+        $args[SettingField::ATTRIBUTES]['step'] ??= 'any';
+
         $this->text($args);
     }
 
     /**
      * Renders an input password field.
-     * @param array $args Array of Field object parameters
+     * @param array<string, mixed> $args Array of Field object parameters
      */
     public function password(array $args): void
     {
-        $args[SettingField::TYPE] = FieldTypes::FIELD_TYPE_PASSWORD;
+        $args[SettingField::TYPE] = self::FIELD_TYPE_PASSWORD;
         $this->text($args);
     }
 
     /**
-     * Renders an input url field.
+     * Renders a secret field.
+     * On WordPress 7.2+ the value is stored with the Secrets API (encrypted, never sent back to the browser).
+     * On older versions it falls back to an obfuscated password field stored in the option.
      * @param array $args Array of Field object parameters
+     */
+    public function secret(array $args): void
+    {
+        $field = $this->getSettingFieldObject($args);
+
+        if (!SecretsApi::isAvailableFor($field->getSectionId())) {
+            // Don't mutate the registered field object.
+            $field = (clone $field)->setObfuscate();
+            $args[SettingField::FIELD_OBJECT] = $field;
+            $args[SettingField::TYPE] = self::FIELD_TYPE_PASSWORD;
+            $output = str_replace(
+                'type="' . self::FIELD_TYPE_SECRET . '"',
+                'type="' . self::FIELD_TYPE_PASSWORD . '" autocomplete="new-password"',
+                $this->getInputField($args)
+            );
+            $output .= $this->getFieldDescription($args);
+
+            echo $output; // phpcs:ignore WordPress.XSS.EscapeOutput.OutputNotEscaped
+            return;
+        }
+
+        $name = SecretsApi::getSecretName($field->getSectionId(), $field->getId());
+        $fingerprint = SecretsApi::getFingerprint($name);
+        $can_manage = SecretsApi::canManage();
+
+        $output = sprintf(
+            '<div class="FieldType_%1$s"><input type="password" class="%2$s-text" id="%3$s[%4$s][value]"
+name="%3$s[%4$s][value]" value="" autocomplete="new-password" placeholder="%5$s"%6$s%7$s></div>',
+            esc_attr(self::FIELD_TYPE_SECRET),
+            esc_attr($field->getSize()),
+            esc_attr($field->getSectionId()),
+            esc_attr($field->getId()),
+            is_string($fingerprint) ?
+                esc_attr__('Stored. Leave blank to keep the current value.', 'wp-settings-api') :
+                esc_attr__('Not set', 'wp-settings-api'),
+            $this->getExtraFieldParams($args),
+            $can_manage ? '' : ' disabled'
+        );
+
+        if (is_string($fingerprint) && $can_manage) {
+            $output .= sprintf(
+                '<label for="%1$s[%2$s][delete]"><input type="checkbox" id="%1$s[%2$s][delete]"
+name="%1$s[%2$s][delete]" value="1"> %3$s</label>',
+                esc_attr($field->getSectionId()),
+                esc_attr($field->getId()),
+                esc_html__('Delete the stored secret', 'wp-settings-api')
+            );
+        }
+
+        switch (true) {
+            case is_wp_error($fingerprint):
+                $status = sprintf(
+                    /* translators: %s: Error message. */
+                    esc_html__('The stored secret can\'t be read: %s', 'wp-settings-api'),
+                    esc_html($fingerprint->get_error_message())
+                );
+                break;
+            case is_string($fingerprint):
+                $status = sprintf(
+                    /* translators: %s: Secret fingerprint. */
+                    esc_html__('Stored encrypted with the WordPress Secrets API (fingerprint: %s).', 'wp-settings-api'),
+                    '<code>' . esc_html($fingerprint) . '</code>'
+                );
+                break;
+            default:
+                $status = esc_html__('Stored encrypted with the WordPress Secrets API once saved.', 'wp-settings-api');
+                break;
+        }
+        if (!$can_manage) {
+            $status .= ' ' . esc_html__('You do not have permission to change it.', 'wp-settings-api');
+        }
+
+        $output .= sprintf('<p class="description">%s</p>', $status);
+        $output .= $this->getFieldDescription($args);
+
+        echo $output; // phpcs:ignore WordPress.XSS.EscapeOutput.OutputNotEscaped
+    }
+
+    /**
+     * Renders an input url field.
+     * @param array<string, mixed> $args Array of Field object parameters
      */
     public function url(array $args): void
     {
-        $args[SettingField::TYPE] = FieldTypes::FIELD_TYPE_URL;
+        $args[SettingField::TYPE] = self::FIELD_TYPE_URL;
         $this->text($args);
     }
 
     /**
      * Renders an input date field.
-     * @param array $args Array of Field object parameters
+     * @param array<string, mixed> $args Array of Field object parameters
      */
     public function date(array $args): void
     {
         $field = $this->getSettingFieldObject($args);
-        $args[SettingField::TYPE] = FieldTypes::FIELD_TYPE_DATE;
+        $args[SettingField::TYPE] = self::FIELD_TYPE_DATE;
         $field->setAttributes(
             array_merge(
                 $field->getAttributes(),
@@ -262,12 +353,12 @@ value="%5$s"%6$s> <a href="javascript:;" class="button dodelete-%3$s[%4$s]" data
 
     /**
      * Renders an input datetime-local field.
-     * @param array $args Array of Field object parameters
+     * @param array<string, mixed> $args Array of Field object parameters
      */
     public function datetimeLocal(array $args): void
     {
         $field = $this->getSettingFieldObject($args);
-        $args[SettingField::TYPE] = FieldTypes::FIELD_TYPE_DATETIME;
+        $args[SettingField::TYPE] = self::FIELD_TYPE_DATETIME;
         $field->setAttributes(
             array_merge(
                 $field->getAttributes(),
@@ -276,16 +367,16 @@ value="%5$s"%6$s> <a href="javascript:;" class="button dodelete-%3$s[%4$s]" data
         );
         ob_start();
         $this->text($args);
-        echo str_replace($field->getType(), FieldTypes::FIELD_TYPE_DATETIME, ob_get_clean());
+        echo str_replace($field->getType(), self::FIELD_TYPE_DATETIME, ob_get_clean());
     }
 
     /**
      * Renders an input email field.
-     * @param array $args Array of Field object parameters
+     * @param array<string, mixed> $args Array of Field object parameters
      */
     public function email(array $args): void
     {
-        $args[SettingField::TYPE] = FieldTypes::FIELD_TYPE_EMAIL;
+        $args[SettingField::TYPE] = self::FIELD_TYPE_EMAIL;
         $this->text($args);
     }
 
@@ -302,7 +393,7 @@ value="%5$s"%6$s> <a href="javascript:;" class="button dodelete-%3$s[%4$s]" data
                 ['class' => ['color-picker']]
             )
         );
-        $field->setType(FieldTypes::FIELD_TYPE_TEXT);
+        $field->setType(self::FIELD_TYPE_TEXT);
         $this->text($args);
     }
 
@@ -319,7 +410,7 @@ value="%5$s"%6$s> <a href="javascript:;" class="button dodelete-%3$s[%4$s]" data
                 ['class' => ['color-picker'], 'data-alpha-enabled' => 'true']
             )
         );
-        $field->setType(FieldTypes::FIELD_TYPE_TEXT);
+        $field->setType(self::FIELD_TYPE_TEXT);
         $this->text($args);
     }
 
@@ -353,12 +444,13 @@ value="%5$s"%6$s> <a href="javascript:;" class="button dodelete-%3$s[%4$s]" data
         $output .= $this->getFieldDescription($args);
 
         if (!empty($value)) {
-            $output .= '<div id="' . $_id . '_preview" class="FieldType__file_preview">';
-            if (preg_match('/(^.*\.jpg|jpeg|png|gif|ico*)/i', (string) $value) !== false) {
+            $output .= '<div id="' . esc_attr($_id) . '_preview" class="FieldType__file_preview">';
+            if (preg_match('/\.(jpe?g|png|gif|ico|webp|avif)(\?.*)?$/i', (string) $value) === 1) {
                 $output .= '<div class="FieldType__file_image">';
                 $output .= wp_get_attachment_image(attachment_url_to_postid($value), 'medium');
                 $output .= '</div>';
             }
+
             $output .= '</div>';
         }
 
@@ -367,11 +459,11 @@ value="%5$s"%6$s> <a href="javascript:;" class="button dodelete-%3$s[%4$s]" data
 
     /**
      * Renders an input image (file) field.
-     * @param array $args Array of Field object parameters
+     * @param array<string, mixed> $args Array of Field object parameters
      */
     public function image(array $args): void
     {
-        $args[SettingField::TYPE] = FieldTypes::FIELD_TYPE_FILE;
+        $args[SettingField::TYPE] = self::FIELD_TYPE_FILE;
         $this->file($args);
     }
 
@@ -420,18 +512,20 @@ value="%5$s"%6$s> <a href="javascript:;" class="button dodelete-%3$s[%4$s]" data
 value="%3$s"%4$s>',
                 $field->getSectionId(),
                 $field->getId(),
-                $key,
+                esc_attr($key),
                 checked($checked, $key, false)
             );
             $output .= sprintf(
-                '<label for="%1$s[%2$s][%4$s]" title="%3$s">%3$s</label>',
+                '<label for="%1$s[%2$s][%4$s]" title="%3$s">%5$s</label>',
                 $field->getSectionId(),
                 $field->getId(),
-                $label,
-                $key
+                esc_attr($label),
+                esc_attr($key),
+                esc_html($label)
             );
             $output .= '</li>';
         }
+
         $output .= '</ul>';
         $output .= '</div>';
         $output .= $this->getFieldDescription($args);
@@ -456,18 +550,20 @@ value="%3$s"%4$s>',
                 '<input type="radio" class="radio" id="%1$s[%2$s][%3$s]" name="%1$s[%2$s]" value="%3$s"%4$s >',
                 $field->getSectionId(),
                 $field->getId(),
-                $key,
+                esc_attr($key),
                 checked($value, $key, false)
             );
             $output .= sprintf(
-                '<label for="%1$s[%2$s][%4$s]" title="%3$s">%3$s</label><br>',
+                '<label for="%1$s[%2$s][%4$s]" title="%3$s">%5$s</label><br>',
                 $field->getSectionId(),
                 $field->getId(),
-                $label,
-                $key
+                esc_attr($label),
+                esc_attr($key),
+                esc_html($label)
             );
             $output .= '</li>';
         }
+
         $output .= '</ul>';
         $output .= '</div>';
         $output .= $this->getFieldDescription($args);
@@ -477,7 +573,7 @@ value="%3$s"%4$s>',
 
     /**
      * Renders a select field.
-     * @param array $args Array of Field object parameters
+     * @param array<string, mixed> $args Array of Field object parameters
      */
     public function select(array $args): void
     {
@@ -502,6 +598,7 @@ value="%3$s"%4$s>',
                 esc_html($view)
             );
         }
+
         $output .= '</select>';
         $output .= '</div>';
         $output .= $this->getFieldDescription($args);
@@ -530,7 +627,7 @@ value="%3$s"%4$s>',
         );
         foreach ($field->getOptions() as $key => $label) {
             if (is_array($label)) {
-                $output .= sprintf('<optgroup label="%s">', $key);
+                $output .= sprintf('<optgroup label="%s">', esc_attr($key));
                 foreach ($label as $index => $val) {
                     $output .= sprintf(
                         '<option value="%1$s"%2$s>%3$s</option>',
@@ -539,9 +636,11 @@ value="%3$s"%4$s>',
                         esc_html($val)
                     );
                 }
+
                 $output .= '</optgroup>';
                 continue;
             }
+
             $output .= sprintf(
                 '<option value="%1$s"%2$s>%3$s</option>',
                 esc_attr($key),
@@ -549,6 +648,7 @@ value="%3$s"%4$s>',
                 esc_html($label)
             );
         }
+
         $output .= '</select>';
         $output .= '</div>';
         $output .= $this->getFieldDescription($args);
@@ -571,7 +671,7 @@ value="%3$s"%4$s>',
             $field->getSize(),
             $field->getSectionId(),
             $field->getId(),
-            stripslashes((string) $value),
+            esc_textarea(stripslashes((string) $value)),
             $this->getExtraFieldParams($args)
         );
         $output .= '</div>';
@@ -639,6 +739,7 @@ value="%3$s"%4$s>',
             $output .= ob_get_clean();
             $output .= '</div>';
         }
+
         $output .= '</div><!-- [data-repeatable] -->';
         $output .= sprintf(
             '<a href="javascript:;" class="button button-primary" data-add>%s</a>',
@@ -703,7 +804,7 @@ value="%5$s"%6$s></div>',
 
     /**
      * Get field description for display.
-     * @param array $args settings field args
+     * @param array<string, mixed> $args settings field args
      * @return string
      */
     protected function getFieldDescription(array $args): string
@@ -717,7 +818,7 @@ value="%5$s"%6$s></div>',
 
     /**
      * Helper to return extra parameters as a string.
-     * @param array $args settings field args
+     * @param array<string, mixed> $args settings field args
      * @return string
      */
     protected function getExtraFieldParams(array $args): string
@@ -726,10 +827,8 @@ value="%5$s"%6$s></div>',
         $attributes = $this->getSettingFieldObject($args)->getAttributes() ?? [];
         unset($attributes['class']); // Remove the `class` attribute from the list of attributes (since it requires an array value).
 
-        if (!empty($attributes)) {
-            foreach ($attributes as $key => $value) {
-                $return .= sprintf(' %s="%s"', esc_attr($key), esc_attr($value));
-            }
+        foreach ($attributes as $key => $value) {
+            $return .= sprintf(' %s="%s"', esc_attr($key), esc_attr($value));
         }
 
         return $return;

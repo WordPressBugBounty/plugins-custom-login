@@ -24,11 +24,12 @@ class get_posts extends WP_Query {
 	public int $numberposts;
 
 	/**
-	 * Category ID or comma-separated list of IDs (this or any children). Is an alias of `$cat` in `WP_Query`.
-	 *
-	 * Default 0.
-	 */
-	public int|string $category;
+     * Category ID or comma-separated list of IDs (this or any children). Is an alias of `$cat` in `WP_Query`.
+     *
+     * Default 0.
+     * @var int|string
+     */
+    public $category;
 
 	/**
 	 * An array of post IDs to retrieve, sticky posts will be included. Is an alias of `$post__in` in `WP_Query`.

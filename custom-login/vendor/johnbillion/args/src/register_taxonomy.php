@@ -149,14 +149,15 @@ class register_taxonomy extends Shared\Base {
 	 *     ep_mask?: int,
 	 * }
 	 */
-	public bool|array $rewrite;
+	public $rewrite;
 
 	/**
-	 * Sets the query var key for this taxonomy.
-	 *
-	 * Default `$taxonomy` key. If false, a taxonomy cannot be loaded at `?{query_var}={term_slug}`. If a string, the query `?{query_var}={term_slug}` will be valid.
-	 */
-	public string|bool $query_var;
+     * Sets the query var key for this taxonomy.
+     *
+     * Default `$taxonomy` key. If false, a taxonomy cannot be loaded at `?{query_var}={term_slug}`. If a string, the query `?{query_var}={term_slug}` will be valid.
+     * @var bool|string
+     */
+    public $query_var;
 
 	/**
 	 * Works much like a hook, in that it will be called when the count is updated.
@@ -180,7 +181,7 @@ class register_taxonomy extends Shared\Base {
 	 *     description?: string,
 	 * }
 	 */
-	public string|array $default_term;
+	public $default_term;
 
 	/**
 	 * Whether terms in this taxonomy should be sorted in the order they are provided to `wp_set_object_terms()`.

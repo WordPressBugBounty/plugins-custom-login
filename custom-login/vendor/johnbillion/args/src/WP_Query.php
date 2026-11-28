@@ -37,9 +37,10 @@ class WP_Query extends Shared\Base implements DateQuery\WithArgs, MetaQuery\With
 	public int $attachment_id;
 
 	/**
-	 * Author ID, or comma-separated list of IDs.
-	 */
-	public int|string $author;
+     * Author ID, or comma-separated list of IDs.
+     * @var int|string
+     */
+    public $author;
 
 	/**
 	 * User 'user_nicename'.
@@ -68,9 +69,10 @@ class WP_Query extends Shared\Base implements DateQuery\WithArgs, MetaQuery\With
 	public bool $cache_results;
 
 	/**
-	 * Category ID or comma-separated list of IDs (this or any children).
-	 */
-	public int|string $cat;
+     * Category ID or comma-separated list of IDs (this or any children).
+     * @var int|string
+     */
+    public $cat;
 
 	/**
 	 * An array of category IDs (AND in).
@@ -109,7 +111,7 @@ class WP_Query extends Shared\Base implements DateQuery\WithArgs, MetaQuery\With
 	 *     compare: self::COMMENT_COUNT_COMPARE_*,
 	 * }|int
 	 */
-	public array|int $comment_count;
+	public $comment_count;
 
 	/**
 	 * Comment status.
@@ -266,7 +268,7 @@ class WP_Query extends Shared\Base implements DateQuery\WithArgs, MetaQuery\With
 	 *
 	 * @var string|array<int,string>
 	 */
-	public string|array $orderby;
+	public $orderby;
 
 	/**
 	 * Post ID.
@@ -359,14 +361,14 @@ class WP_Query extends Shared\Base implements DateQuery\WithArgs, MetaQuery\With
 	 *
 	 * @var string|array<int, string>
 	 */
-	public string|array $post_type;
+	public $post_type;
 
 	/**
 	 * A post status (string) or array of post statuses.
 	 *
 	 * @var string|array<int, string>
 	 */
-	public string|array $post_status;
+	public $post_status;
 
 	/**
 	 * The number of posts to query for. Use -1 to request all posts.

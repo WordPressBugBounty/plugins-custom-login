@@ -27,6 +27,7 @@ use Symfony\Component\HttpFoundation\Session\SessionBagInterface;
  */
 class MockArraySessionStorage implements SessionStorageInterface
 {
+    protected string $name = 'MOCKSESSID';
     protected string $id = '';
     protected bool $started = false;
     protected bool $closed = false;
@@ -39,9 +40,10 @@ class MockArraySessionStorage implements SessionStorageInterface
     protected array $bags = [];
 
     public function __construct(
-        protected string $name = 'MOCKSESSID',
-        ?MetadataBag $metaBag = null,
+        string $name = 'MOCKSESSID',
+        ?MetadataBag $metaBag = null
     ) {
+        $this->name = $name;
         $this->setMetadataBag($metaBag);
     }
 

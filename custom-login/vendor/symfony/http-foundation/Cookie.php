@@ -18,6 +18,31 @@ namespace Symfony\Component\HttpFoundation;
  */
 class Cookie
 {
+    /**
+     * @var string
+     */
+    protected string $name;
+    /**
+     * @var string|null
+     */
+    protected ?string $value = null;
+    /**
+     * @var string|null
+     */
+    protected ?string $domain = null;
+    /**
+     * @var bool|null
+     */
+    protected ?bool $secure = null;
+    /**
+     * @var bool
+     */
+    protected bool $httpOnly = true;
+    /**
+     * @var bool
+     */
+    private bool $raw = false;
+    private bool $partitioned = false;
     public const SAMESITE_NONE = 'none';
     public const SAMESITE_LAX = 'lax';
     public const SAMESITE_STRICT = 'strict';
@@ -37,8 +62,9 @@ class Cookie
 
     /**
      * Creates cookie from raw header string.
+     * @return static
      */
-    public static function fromString(string $cookie, bool $decode = false): static
+    public static function fromString(string $cookie, bool $decode = false)
     {
         $data = [
             'expires' => 0,
@@ -51,17 +77,62 @@ class Cookie
             'partitioned' => false,
         ];
 
-        $parts = HeaderUtils::split($cookie, ';=');
-        $part = array_shift($parts);
+        [$pair, $attributes] = explode(';', $cookie, 2) + ['', ''];
+        $part = explode('=', $pair, 2);
 
-        $name = $decode ? urldecode($part[0]) : $part[0];
-        $value = isset($part[1]) ? ($decode ? urldecode($part[1]) : $part[1]) : null;
+        $name = trim($part[0]);
+        $value = isset($part[1]) ? trim($part[1]) : null;
+        $name = $decode ? urldecode($name) : $name;
+        $value = $decode && null !== $value ? urldecode($value) : $value;
 
-        $data = HeaderUtils::combine($parts) + $data;
-        $data['expires'] = self::expiresTimestamp($data['expires']);
+        foreach (explode(';', $attributes) as $attribute) {
+            $attribute = explode('=', $attribute, 2);
+            $attributeName = strtolower(trim($attribute[0]));
+            $attributeValue = trim($attribute[1] ?? '');
 
-        if (isset($data['max-age']) && ($data['max-age'] > 0 || $data['expires'] > time())) {
-            $data['expires'] = time() + (int) $data['max-age'];
+            if ('raw' === $attributeName || !\array_key_exists($attributeName, $data) && 'max-age' !== $attributeName) {
+                continue;
+            }
+
+            if (\in_array($attributeName, ['secure', 'httponly', 'partitioned'], true)) {
+                $attributeValue = true;
+            } elseif ('expires' === $attributeName) {
+                // double quotes are delimiters in cookie dates, see RFC 6265, section 5.1.1
+                $attributeValue = str_replace('"', '', $attributeValue);
+
+                if (is_numeric($attributeValue)) {
+                    $attributeValue = self::expiresTimestamp($attributeValue);
+                } elseif (false === $attributeValue = strtotime($attributeValue)) {
+                    continue;
+                } else {
+                    $attributeValue = max(1, $attributeValue);
+                }
+            } elseif ('max-age' === $attributeName) {
+                if (!preg_match('/^-?\d+$/D', $attributeValue)) {
+                    continue;
+                }
+            } elseif ('samesite' === $attributeName) {
+                $attributeValue = strtolower($attributeValue);
+
+                if (!\in_array($attributeValue, [self::SAMESITE_LAX, self::SAMESITE_STRICT, self::SAMESITE_NONE], true)) {
+                    continue;
+                }
+            }
+
+            $data[$attributeName] = $attributeValue;
+        }
+
+        if (isset($data['max-age'])) {
+            $maxAge = (int) $data['max-age'];
+            $now = time();
+
+            if ($maxAge > 0) {
+                $data['expires'] = $now + min($maxAge, \PHP_INT_MAX - $now);
+            } elseif ($data['expires'] > $now) {
+                $data['expires'] = $now;
+            } elseif (0 === $data['expires']) {
+                $data['expires'] = 1;
+            }
         }
 
         return new static($name, $value, $data['expires'], $data['path'], $data['domain'], $data['secure'], $data['httponly'], $data['raw'], $data['samesite'], $data['partitioned']);
@@ -71,8 +142,9 @@ class Cookie
      * @see self::__construct
      *
      * @param self::SAMESITE_*|''|null $sameSite
+     * @param \DateTimeInterface|int|string $expire
      */
-    public static function create(string $name, ?string $value = null, int|string|\DateTimeInterface $expire = 0, ?string $path = '/', ?string $domain = null, ?bool $secure = null, bool $httpOnly = true, bool $raw = false, ?string $sameSite = self::SAMESITE_LAX, bool $partitioned = false): self
+    public static function create(string $name, ?string $value = null, $expire = 0, ?string $path = '/', ?string $domain = null, ?bool $secure = null, bool $httpOnly = true, bool $raw = false, ?string $sameSite = self::SAMESITE_LAX, bool $partitioned = false): self
     {
         return new self($name, $value, $expire, $path, $domain, $secure, $httpOnly, $raw, $sameSite, $partitioned);
     }
@@ -91,23 +163,30 @@ class Cookie
      * @throws \InvalidArgumentException
      */
     public function __construct(
-        protected string $name,
-        protected ?string $value = null,
-        int|string|\DateTimeInterface $expire = 0,
+        string $name,
+        ?string $value = null,
+        $expire = 0,
         ?string $path = '/',
-        protected ?string $domain = null,
-        protected ?bool $secure = null,
-        protected bool $httpOnly = true,
-        private bool $raw = false,
+        ?string $domain = null,
+        ?bool $secure = null,
+        bool $httpOnly = true,
+        bool $raw = false,
         ?string $sameSite = self::SAMESITE_LAX,
-        private bool $partitioned = false,
+        bool $partitioned = false
     ) {
+        $this->name = $name;
+        $this->value = $value;
+        $this->domain = $domain;
+        $this->secure = $secure;
+        $this->httpOnly = $httpOnly;
+        $this->raw = $raw;
+        $this->partitioned = $partitioned;
         // from PHP source code
         if ($raw && false !== strpbrk($name, self::RESERVED_CHARS_LIST)) {
             throw new \InvalidArgumentException(\sprintf('The cookie name "%s" contains invalid characters.', $name));
         }
 
-        if (!$name) {
+        if ('' === $name) {
             throw new \InvalidArgumentException('The cookie name cannot be empty.');
         }
 
@@ -121,8 +200,9 @@ class Cookie
 
     /**
      * Creates a cookie copy with a new value.
+     * @return static
      */
-    public function withValue(?string $value): static
+    public function withValue(?string $value)
     {
         $cookie = clone $this;
         $cookie->value = $value;
@@ -132,8 +212,9 @@ class Cookie
 
     /**
      * Creates a cookie copy with a new domain that the cookie is available to.
+     * @return static
      */
-    public function withDomain(?string $domain): static
+    public function withDomain(?string $domain)
     {
         self::validateAttribute('domain', $domain);
 
@@ -145,8 +226,10 @@ class Cookie
 
     /**
      * Creates a cookie copy with a new time the cookie expires.
+     * @param \DateTimeInterface|int|string $expire
+     * @return static
      */
-    public function withExpires(int|string|\DateTimeInterface $expire = 0): static
+    public function withExpires($expire = 0)
     {
         $cookie = clone $this;
         $cookie->expire = self::expiresTimestamp($expire);
@@ -156,8 +239,9 @@ class Cookie
 
     /**
      * Converts expires formats to a unix timestamp.
+     * @param \DateTimeInterface|int|string $expire
      */
-    private static function expiresTimestamp(int|string|\DateTimeInterface $expire = 0): int
+    private static function expiresTimestamp($expire = 0): int
     {
         // convert expiration time to a Unix timestamp
         if ($expire instanceof \DateTimeInterface) {
@@ -185,8 +269,9 @@ class Cookie
 
     /**
      * Creates a cookie copy with a new path on the server in which the cookie will be available on.
+     * @return static
      */
-    public function withPath(string $path): static
+    public function withPath(string $path)
     {
         self::validateAttribute('path', $path);
 
@@ -198,8 +283,9 @@ class Cookie
 
     /**
      * Creates a cookie copy that only be transmitted over a secure HTTPS connection from the client.
+     * @return static
      */
-    public function withSecure(bool $secure = true): static
+    public function withSecure(bool $secure = true)
     {
         $cookie = clone $this;
         $cookie->secure = $secure;
@@ -209,8 +295,9 @@ class Cookie
 
     /**
      * Creates a cookie copy that be accessible only through the HTTP protocol.
+     * @return static
      */
-    public function withHttpOnly(bool $httpOnly = true): static
+    public function withHttpOnly(bool $httpOnly = true)
     {
         $cookie = clone $this;
         $cookie->httpOnly = $httpOnly;
@@ -220,8 +307,9 @@ class Cookie
 
     /**
      * Creates a cookie copy that uses no url encoding.
+     * @return static
      */
-    public function withRaw(bool $raw = true): static
+    public function withRaw(bool $raw = true)
     {
         if ($raw && false !== strpbrk($this->name, self::RESERVED_CHARS_LIST)) {
             throw new \InvalidArgumentException(\sprintf('The cookie name "%s" contains invalid characters.', $this->name));
@@ -237,8 +325,9 @@ class Cookie
      * Creates a cookie copy with SameSite attribute.
      *
      * @param self::SAMESITE_*|''|null $sameSite
+     * @return static
      */
-    public function withSameSite(?string $sameSite): static
+    public function withSameSite(?string $sameSite)
     {
         if ('' === $sameSite) {
             $sameSite = null;
@@ -258,8 +347,9 @@ class Cookie
 
     /**
      * Creates a cookie copy that is tied to the top-level site in cross-site context.
+     * @return static
      */
-    public function withPartitioned(bool $partitioned = true): static
+    public function withPartitioned(bool $partitioned = true)
     {
         $cookie = clone $this;
         $cookie->partitioned = $partitioned;

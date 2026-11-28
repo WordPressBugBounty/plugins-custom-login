@@ -18,13 +18,16 @@ namespace Symfony\Component\HttpFoundation;
  * object. It is however recommended that you do return an object as it
  * protects yourself against XSSI and JSON-JavaScript Hijacking.
  *
- * @see https://github.com/OWASP/CheatSheetSeries/blob/master/cheatsheets/AJAX_Security_Cheat_Sheet.md#always-return-json-with-an-object-on-the-outside
+ * @see https://cheatsheetseries.owasp.org/cheatsheets/Web_Frontend_Security_Cheat_Sheet.html#always-return-json-with-an-object-on-the-outside
  *
  * @author Igor Wiedler <igor@wiedler.ch>
  */
 class JsonResponse extends Response
 {
-    protected mixed $data;
+    /**
+     * @var mixed
+     */
+    protected $data;
     protected ?string $callback = null;
 
     // Encode <, >, ', &, and " characters in the JSON, making it also safe to be embedded into HTML.
@@ -35,12 +38,13 @@ class JsonResponse extends Response
 
     /**
      * @param bool $json If the data is already a JSON string
+     * @param mixed $data
      */
-    public function __construct(mixed $data = null, int $status = 200, array $headers = [], bool $json = false)
+    public function __construct($data = null, int $status = 200, array $headers = [], bool $json = false)
     {
         parent::__construct('', $status, $headers);
 
-        if ($json && !\is_string($data) && !is_numeric($data) && !$data instanceof \Stringable) {
+        if ($json && !\is_string($data) && !is_numeric($data) && !(is_object($data) && method_exists($data, '__toString'))) {
             throw new \TypeError(\sprintf('"%s": If $json is set to true, argument $data must be a string or object implementing __toString(), "%s" given.', __METHOD__, get_debug_type($data)));
         }
 
@@ -60,8 +64,9 @@ class JsonResponse extends Response
      * @param string $data    The JSON response string
      * @param int    $status  The response status code (200 "OK" by default)
      * @param array  $headers An array of response headers
+     * @return static
      */
-    public static function fromJsonString(string $data, int $status = 200, array $headers = []): static
+    public static function fromJsonString(string $data, int $status = 200, array $headers = [])
     {
         return new static($data, $status, $headers, true);
     }
@@ -75,7 +80,7 @@ class JsonResponse extends Response
      *
      * @throws \InvalidArgumentException When the callback name is not valid
      */
-    public function setCallback(?string $callback): static
+    public function setCallback(?string $callback)
     {
         if (null !== $callback) {
             // partially taken from https://geekality.net/2011/08/03/valid-javascript-identifier/
@@ -106,7 +111,7 @@ class JsonResponse extends Response
      *
      * @return $this
      */
-    public function setJson(string $json): static
+    public function setJson(string $json)
     {
         $this->data = $json;
 
@@ -119,13 +124,14 @@ class JsonResponse extends Response
      * @return $this
      *
      * @throws \InvalidArgumentException
+     * @param mixed $data
      */
-    public function setData(mixed $data = []): static
+    public function setData($data = [])
     {
         try {
             $data = json_encode($data, $this->encodingOptions);
         } catch (\Exception $e) {
-            if ('Exception' === $e::class && str_starts_with($e->getMessage(), 'Failed calling ')) {
+            if ('Exception' === get_class($e) && strncmp($e->getMessage(), 'Failed calling ', strlen('Failed calling ')) === 0) {
                 throw $e->getPrevious() ?: $e;
             }
             throw $e;
@@ -155,7 +161,7 @@ class JsonResponse extends Response
      *
      * @return $this
      */
-    public function setEncodingOptions(int $encodingOptions): static
+    public function setEncodingOptions(int $encodingOptions)
     {
         $this->encodingOptions = $encodingOptions;
 
@@ -167,7 +173,7 @@ class JsonResponse extends Response
      *
      * @return $this
      */
-    protected function update(): static
+    protected function update()
     {
         if (null !== $this->callback) {
             // Not using application/javascript for compatibility reasons with older browsers.

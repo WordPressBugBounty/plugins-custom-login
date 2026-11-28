@@ -31,7 +31,10 @@ class MongoDbSessionHandler extends AbstractSessionHandler
     private Manager $manager;
     private string $namespace;
     private array $options;
-    private int|\Closure|null $ttl;
+    /**
+     * @var \Closure|int|null
+     */
+    private $ttl;
 
     /**
      * Constructor.
@@ -63,8 +66,9 @@ class MongoDbSessionHandler extends AbstractSessionHandler
      * no garbage-collection is required.
      *
      * @throws \InvalidArgumentException When "database" or "collection" not provided
+     * @param \MongoDB\Client|\MongoDB\Driver\Manager $mongo
      */
-    public function __construct(Client|Manager $mongo, array $options)
+    public function __construct($mongo, array $options)
     {
         if (!isset($options['database']) || !isset($options['collection'])) {
             throw new \InvalidArgumentException('You must provide the "database" and "collection" option for MongoDBSessionHandler.');
@@ -91,7 +95,7 @@ class MongoDbSessionHandler extends AbstractSessionHandler
         return true;
     }
 
-    protected function doDestroy(#[\SensitiveParameter] string $sessionId): bool
+    protected function doDestroy(string $sessionId): bool
     {
         $write = new BulkWrite();
         $write->delete(
@@ -104,7 +108,10 @@ class MongoDbSessionHandler extends AbstractSessionHandler
         return true;
     }
 
-    public function gc(int $maxlifetime): int|false
+    /**
+     * @return int|false
+     */
+    public function gc(int $maxlifetime)
     {
         $write = new BulkWrite();
         $write->delete(
@@ -115,7 +122,7 @@ class MongoDbSessionHandler extends AbstractSessionHandler
         return $result->getDeletedCount() ?? false;
     }
 
-    protected function doWrite(#[\SensitiveParameter] string $sessionId, string $data): bool
+    protected function doWrite(string $sessionId, string $data): bool
     {
         $ttl = ($this->ttl instanceof \Closure ? ($this->ttl)() : $this->ttl) ?? \ini_get('session.gc_maxlifetime');
         $expiry = $this->getUTCDateTime($ttl);
@@ -138,8 +145,13 @@ class MongoDbSessionHandler extends AbstractSessionHandler
         return true;
     }
 
-    public function updateTimestamp(#[\SensitiveParameter] string $sessionId, string $data): bool
+    public function updateTimestamp(string $sessionId, string $data): bool
     {
+        // PHP 8.6 calls updateTimestamp() instead of write() for a session that is still empty
+        if ('' === $data || (\function_exists('igbinary_serialize') && igbinary_serialize([]) === $data)) {
+            return $this->destroy($sessionId);
+        }
+
         $ttl = ($this->ttl instanceof \Closure ? ($this->ttl)() : $this->ttl) ?? \ini_get('session.gc_maxlifetime');
         $expiry = $this->getUTCDateTime($ttl);
 
@@ -158,7 +170,7 @@ class MongoDbSessionHandler extends AbstractSessionHandler
         return true;
     }
 
-    protected function doRead(#[\SensitiveParameter] string $sessionId): string
+    protected function doRead(string $sessionId): string
     {
         $cursor = $this->manager->executeQuery($this->namespace, new Query([
             $this->options['id_field'] => $sessionId,

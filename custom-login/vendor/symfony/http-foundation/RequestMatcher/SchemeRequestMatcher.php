@@ -30,7 +30,7 @@ class SchemeRequestMatcher implements RequestMatcherInterface
      * @param string[]|string $schemes A scheme or a list of schemes
      *                                 Strings can contain a comma-delimited list of schemes
      */
-    public function __construct(array|string $schemes)
+    public function __construct($schemes)
     {
         $this->schemes = array_reduce(array_map('strtolower', (array) $schemes), static fn (array $schemes, string $scheme) => array_merge($schemes, preg_split('/\s*,\s*/', $scheme)), []);
     }

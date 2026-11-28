@@ -21,10 +21,12 @@ namespace Symfony\Component\HttpFoundation\Session\Storage\Handler;
  */
 class MemcachedSessionHandler extends AbstractSessionHandler
 {
+    private \Memcached $memcached;
     /**
      * Time to live in seconds.
+     * @var \Closure|int|null
      */
-    private int|\Closure|null $ttl;
+    private $ttl;
 
     /**
      * Key prefix for shared environments.
@@ -41,9 +43,10 @@ class MemcachedSessionHandler extends AbstractSessionHandler
      * @throws \InvalidArgumentException When unsupported options are passed
      */
     public function __construct(
-        private \Memcached $memcached,
-        array $options = [],
+        \Memcached $memcached,
+        array $options = []
     ) {
+        $this->memcached = $memcached;
         if ($diff = array_diff(array_keys($options), ['prefix', 'expiretime', 'ttl'])) {
             throw new \InvalidArgumentException(\sprintf('The following options are not supported "%s".', implode(', ', $diff)));
         }
@@ -57,19 +60,33 @@ class MemcachedSessionHandler extends AbstractSessionHandler
         return $this->memcached->quit();
     }
 
-    protected function doRead(#[\SensitiveParameter] string $sessionId): string
+    /**
+     * @return string|false
+     */
+    protected function doRead(string $sessionId)
     {
-        return $this->memcached->get($this->prefix.$sessionId) ?: '';
+        $data = $this->memcached->get($this->prefix.$sessionId);
+
+        if (false === $data && \Memcached::RES_NOTFOUND !== $this->memcached->getResultCode()) {
+            return false;
+        }
+
+        return $data ?: '';
     }
 
-    public function updateTimestamp(#[\SensitiveParameter] string $sessionId, string $data): bool
+    public function updateTimestamp(string $sessionId, string $data): bool
     {
+        // PHP 8.6 calls updateTimestamp() instead of write() for a session that is still empty
+        if ('' === $data || (\function_exists('igbinary_serialize') && igbinary_serialize([]) === $data)) {
+            return $this->destroy($sessionId);
+        }
+
         $this->memcached->touch($this->prefix.$sessionId, $this->getCompatibleTtl());
 
         return true;
     }
 
-    protected function doWrite(#[\SensitiveParameter] string $sessionId, string $data): bool
+    protected function doWrite(string $sessionId, string $data): bool
     {
         return $this->memcached->set($this->prefix.$sessionId, $data, $this->getCompatibleTtl());
     }
@@ -80,21 +97,25 @@ class MemcachedSessionHandler extends AbstractSessionHandler
 
         // If the relative TTL that is used exceeds 30 days, memcached will treat the value as Unix time.
         // We have to convert it to an absolute Unix time at this point, to make sure the TTL is correct.
+        // Memcached's text protocol parses that Unix time as a 32-bit signed integer.
         if ($ttl > 60 * 60 * 24 * 30) {
-            $ttl += time();
+            $ttl = min($ttl + time(), 2147483647);
         }
 
         return $ttl;
     }
 
-    protected function doDestroy(#[\SensitiveParameter] string $sessionId): bool
+    protected function doDestroy(string $sessionId): bool
     {
         $result = $this->memcached->delete($this->prefix.$sessionId);
 
         return $result || \Memcached::RES_NOTFOUND == $this->memcached->getResultCode();
     }
 
-    public function gc(int $maxlifetime): int|false
+    /**
+     * @return int|false
+     */
+    public function gc(int $maxlifetime)
     {
         // not required here because memcached will auto expire the records anyhow.
         return 0;

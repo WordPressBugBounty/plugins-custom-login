@@ -27,7 +27,7 @@ class ServerBag extends ParameterBag
     {
         $headers = [];
         foreach ($this->parameters as $key => $value) {
-            if (str_starts_with($key, 'HTTP_')) {
+            if (strncmp($key, 'HTTP_', strlen('HTTP_')) === 0) {
                 $headers[substr($key, 5)] = $value;
             } elseif (\in_array($key, ['CONTENT_TYPE', 'CONTENT_LENGTH', 'CONTENT_MD5'], true) && '' !== $value) {
                 $headers[$key] = $value;
@@ -62,7 +62,7 @@ class ServerBag extends ParameterBag
             if (null !== $authorizationHeader) {
                 if (0 === stripos($authorizationHeader, 'basic ')) {
                     // Decode AUTHORIZATION header into PHP_AUTH_USER and PHP_AUTH_PW when authorization header is basic
-                    $exploded = explode(':', base64_decode(substr($authorizationHeader, 6)), 2);
+                    $exploded = explode(':', base64_decode((string) substr($authorizationHeader, 6)), 2);
                     if (2 == \count($exploded)) {
                         [$headers['PHP_AUTH_USER'], $headers['PHP_AUTH_PW']] = $exploded;
                     }

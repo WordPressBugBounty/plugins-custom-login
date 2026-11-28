@@ -22,13 +22,15 @@ interface FlashBagInterface extends SessionBagInterface
 {
     /**
      * Adds a flash message for the given type.
+     * @param mixed $message
      */
-    public function add(string $type, mixed $message): void;
+    public function add(string $type, $message): void;
 
     /**
      * Registers one or more messages for a given type.
+     * @param mixed[]|string $messages
      */
-    public function set(string $type, string|array $messages): void;
+    public function set(string $type, $messages): void;
 
     /**
      * Gets flash messages for a given type.

@@ -21,15 +21,23 @@ use Symfony\Component\Routing\RequestContextAwareInterface;
  */
 final class UrlHelper
 {
-    public function __construct(
-        private RequestStack $requestStack,
-        private RequestContextAwareInterface|RequestContext|null $requestContext = null,
-    ) {
+    private RequestStack $requestStack;
+    /**
+     * @var \Symfony\Component\Routing\RequestContext|\Symfony\Component\Routing\RequestContextAwareInterface|null
+     */
+    private $requestContext = null;
+    /**
+     * @param \Symfony\Component\Routing\RequestContext|\Symfony\Component\Routing\RequestContextAwareInterface|null $requestContext
+     */
+    public function __construct(RequestStack $requestStack, $requestContext = null)
+    {
+        $this->requestStack = $requestStack;
+        $this->requestContext = $requestContext;
     }
 
     public function getAbsoluteUrl(string $path): string
     {
-        if (str_contains($path, '://') || str_starts_with($path, '//') || preg_match('/^[a-z][a-z0-9+.-]*:/i', $path)) {
+        if (strpos($path, '://') !== false || strncmp($path, '//', strlen('//')) === 0 || preg_match('/^[a-z][a-z0-9+.-]*:/i', $path)) {
             return $path;
         }
 
@@ -37,10 +45,20 @@ final class UrlHelper
             return $this->getAbsoluteUrlFromContext($path);
         }
 
-        if ('#' === $path[0]) {
-            $path = $request->getRequestUri().$path;
-        } elseif ('?' === $path[0]) {
-            $path = $request->getPathInfo().$path;
+        if ('' === $path || '#' === $path[0] || '?' === $path[0]) {
+            [$requestPath, $queryString] = explode('?', $request->getRequestUri(), 2) + [1 => null];
+            $pathInfo = $request->getPathInfo();
+
+            // the path info of "/index.php" is "/", but the URL has no slash after the base URL
+            if (substr_compare($requestPath, $pathInfo, -strlen($pathInfo)) !== 0) {
+                $pathInfo = (string) substr($pathInfo, 1);
+            }
+
+            if (null !== $queryString && strncmp($path, '?', strlen('?')) !== 0) {
+                $path = '?'.$queryString.$path;
+            }
+
+            $path = $request->getBaseUrl().$pathInfo.$path;
         }
 
         if (!$path || '/' !== $path[0]) {
@@ -58,7 +76,7 @@ final class UrlHelper
 
     public function getRelativePath(string $path): string
     {
-        if (str_contains($path, '://') || str_starts_with($path, '//')) {
+        if (strpos($path, '://') !== false || strncmp($path, '//', strlen('//')) === 0) {
             return $path;
         }
 
@@ -92,7 +110,9 @@ final class UrlHelper
             $port = ':'.$context->getHttpsPort();
         }
 
-        if ('#' === $path[0]) {
+        $isCurrentPathReference = '' === $path || strncmp($path, '#', strlen('#')) === 0 || strncmp($path, '?', strlen('?')) === 0;
+
+        if ('' === $path || '#' === $path[0]) {
             $queryString = $context->getQueryString();
             $path = $context->getPathInfo().($queryString ? '?'.$queryString : '').$path;
         } elseif ('?' === $path[0]) {
@@ -101,6 +121,8 @@ final class UrlHelper
 
         if ('/' !== $path[0]) {
             $path = rtrim($context->getBaseUrl(), '/').'/'.$path;
+        } elseif ($isCurrentPathReference) {
+            $path = $context->getBaseUrl().$path;
         }
 
         return $scheme.'://'.$host.$port.$path;

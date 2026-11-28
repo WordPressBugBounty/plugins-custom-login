@@ -30,7 +30,7 @@ class HeaderRequestMatcher implements RequestMatcherInterface
      * @param string[]|string $headers A header or a list of headers
      *                                 Strings can contain a comma-delimited list of headers
      */
-    public function __construct(array|string $headers)
+    public function __construct($headers)
     {
         $this->headers = array_reduce((array) $headers, static fn (array $headers, string $header) => array_merge($headers, preg_split('/\s*,\s*/', $header)), []);
     }

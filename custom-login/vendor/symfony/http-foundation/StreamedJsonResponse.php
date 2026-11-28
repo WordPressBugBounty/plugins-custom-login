@@ -44,6 +44,15 @@ namespace Symfony\Component\HttpFoundation;
  */
 class StreamedJsonResponse extends StreamedResponse
 {
+    /**
+     * @var mixed[]
+     * @readonly
+     */
+    private iterable $data;
+    /**
+     * @var int
+     */
+    private int $encodingOptions = JsonResponse::DEFAULT_ENCODING_OPTIONS;
     private const PLACEHOLDER = '__symfony_json__';
 
     /**
@@ -53,12 +62,14 @@ class StreamedJsonResponse extends StreamedResponse
      * @param int                            $encodingOptions Flags for the json_encode() function
      */
     public function __construct(
-        private readonly iterable $data,
+        iterable $data,
         int $status = 200,
         array $headers = [],
-        private int $encodingOptions = JsonResponse::DEFAULT_ENCODING_OPTIONS,
+        int $encodingOptions = JsonResponse::DEFAULT_ENCODING_OPTIONS
     ) {
-        parent::__construct($this->stream(...), $status, $headers);
+        $this->data = $data;
+        $this->encodingOptions = $encodingOptions;
+        parent::__construct(\Closure::fromCallable([$this, 'stream']), $status, $headers);
 
         if (!$this->headers->get('Content-Type')) {
             $this->headers->set('Content-Type', 'application/json');
@@ -73,7 +84,10 @@ class StreamedJsonResponse extends StreamedResponse
         $this->streamData($this->data, $jsonEncodingOptions, $keyEncodingOptions);
     }
 
-    private function streamData(mixed $data, int $jsonEncodingOptions, int $keyEncodingOptions): void
+    /**
+     * @param mixed $data
+     */
+    private function streamData($data, int $jsonEncodingOptions, int $keyEncodingOptions): void
     {
         if (\is_array($data)) {
             $this->streamArray($data, $jsonEncodingOptions, $keyEncodingOptions);

@@ -15,6 +15,7 @@ use function is_string;
 use function update_post_meta;
 use function wp_is_post_revision;
 use function wp_nonce_field;
+use function wp_verify_nonce;
 
 /**
  * Class PostMetaManager
@@ -59,11 +60,13 @@ class PostMetaManager extends AbstractManager
         if (is_string($object_type)) {
             $object_type = (array)$object_type;
         }
+
         foreach ($object_type as $type) {
             $field = FieldsRegistrar::get($id, $type);
             if (!$field || array_key_exists($id, $this->fields)) {
                 continue;
             }
+
             $field->manager = $this;
             $this->fields[$id] = $field;
         }
@@ -86,6 +89,11 @@ class PostMetaManager extends AbstractManager
     public function saveField(AbstractField $field): void
     {
         if (!isset($this->post) || !$field->authorization()) {
+            return;
+        }
+
+        // Only update fields that were submitted; a missing key must not wipe the stored value.
+        if (!$this->getRequest()->request->has($field->getId())) {
             return;
         }
 
@@ -130,19 +138,17 @@ class PostMetaManager extends AbstractManager
             return;
         }
 
+        // Only save when our meta box was submitted (protects against CSRF, and against Quick Edit, REST and
+        // programmatic `wp_update_post()` calls that fire `save_post` without our fields).
+        $nonce = $this->getRequest()->request->all()[$this->id] ?? null;
+        if (!is_string($nonce) || !wp_verify_nonce($nonce, $this->id)) {
+            return;
+        }
+
         $this->post = $post;
-        foreach ($this->getFields() as $field) {
+        foreach ($this->fields as $field) {
             $this->saveField($field);
         }
-    }
-
-    /**
-     * Get field objects related to the post meta box.
-     * @return AbstractField[]
-     */
-    private function getFields(): array
-    {
-        return $this->fields;
     }
 
     /**
@@ -151,7 +157,7 @@ class PostMetaManager extends AbstractManager
     private function render(): void
     {
         wp_nonce_field($this->id, $this->id);
-        foreach ($this->getFields() as $field) {
+        foreach ($this->fields as $field) {
             $field->render();
         }
     }
