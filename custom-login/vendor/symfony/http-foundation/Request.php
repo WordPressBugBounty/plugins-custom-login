@@ -209,6 +209,8 @@ class Request
 
     /**
      * @var string[]
+     *
+     * @deprecated since Symfony 8.2, this property is never populated anymore
      */
     protected static array $trustedHosts = [];
 
@@ -245,6 +247,8 @@ class Request
 
     private bool $isIisRewrite = false;
 
+    private static bool $writingBags = false;
+
     /**
      * @param array                $query      The GET parameters
      * @param array                $request    The POST parameters
@@ -274,13 +278,18 @@ class Request
      */
     public function initialize(array $query = [], array $request = [], array $attributes = [], array $cookies = [], array $files = [], array $server = [], $content = null): void
     {
-        self::setProperty($this, 'request', new InputBag($request));
-        self::setProperty($this, 'query', new InputBag($query));
-        self::setProperty($this, 'attributes', new ParameterBag($attributes));
-        self::setProperty($this, 'cookies', new InputBag($cookies));
-        self::setProperty($this, 'files', new FileBag($files));
-        self::setProperty($this, 'server', new ServerBag($server));
-        self::setProperty($this, 'headers', new HeaderBag($this->server->getHeaders()));
+        self::$writingBags = true;
+        try {
+            $this->request = new InputBag($request);
+            $this->query = new InputBag($query);
+            $this->attributes = new ParameterBag($attributes);
+            $this->cookies = new InputBag($cookies);
+            $this->files = new FileBag($files);
+            $this->server = new ServerBag($server);
+            $this->headers = new HeaderBag($this->server->getHeaders());
+        } finally {
+            self::$writingBags = false;
+        }
 
         $this->content = $content;
         $this->languages = null;
@@ -484,24 +493,29 @@ class Request
     public function duplicate(?array $query = null, ?array $request = null, ?array $attributes = null, ?array $cookies = null, ?array $files = null, ?array $server = null)
     {
         $dup = clone $this;
-        if (null !== $query) {
-            self::setProperty($dup, 'query', new InputBag($query));
-        }
-        if (null !== $request) {
-            self::setProperty($dup, 'request', new InputBag($request));
-        }
-        if (null !== $attributes) {
-            self::setProperty($dup, 'attributes', new ParameterBag($attributes));
-        }
-        if (null !== $cookies) {
-            self::setProperty($dup, 'cookies', new InputBag($cookies));
-        }
-        if (null !== $files) {
-            self::setProperty($dup, 'files', new FileBag($files));
-        }
-        if (null !== $server) {
-            self::setProperty($dup, 'server', new ServerBag($server));
-            self::setProperty($dup, 'headers', new HeaderBag($dup->server->getHeaders()));
+        self::$writingBags = true;
+        try {
+            if (null !== $query) {
+                $dup->query = new InputBag($query);
+            }
+            if (null !== $request) {
+                $dup->request = new InputBag($request);
+            }
+            if (null !== $attributes) {
+                $dup->attributes = new ParameterBag($attributes);
+            }
+            if (null !== $cookies) {
+                $dup->cookies = new InputBag($cookies);
+            }
+            if (null !== $files) {
+                $dup->files = new FileBag($files);
+            }
+            if (null !== $server) {
+                $dup->server = new ServerBag($server);
+                $dup->headers = new HeaderBag($dup->server->getHeaders());
+            }
+        } finally {
+            self::$writingBags = false;
         }
         $dup->languages = null;
         $dup->charsets = null;
@@ -533,13 +547,18 @@ class Request
      */
     public function __clone()
     {
-        self::setProperty($this, 'query', clone $this->query);
-        self::setProperty($this, 'request', clone $this->request);
-        self::setProperty($this, 'attributes', clone $this->attributes);
-        self::setProperty($this, 'cookies', clone $this->cookies);
-        self::setProperty($this, 'files', clone $this->files);
-        self::setProperty($this, 'server', clone $this->server);
-        self::setProperty($this, 'headers', clone $this->headers);
+        self::$writingBags = true;
+        try {
+            $this->query = clone $this->query;
+            $this->request = clone $this->request;
+            $this->attributes = clone $this->attributes;
+            $this->cookies = clone $this->cookies;
+            $this->files = clone $this->files;
+            $this->server = clone $this->server;
+            $this->headers = clone $this->headers;
+        } finally {
+            self::$writingBags = false;
+        }
     }
 
     public function __toString(): string
@@ -781,7 +800,8 @@ class Request
     public function hasPreviousSession(): bool
     {
         // the check for $this->session avoids malicious users trying to fake a session cookie with proper name
-        return $this->hasSession() && $this->cookies->has($this->getSession()->getName());
+        // counting cookies first avoids creating the session when the request has no cookie at all
+        return $this->hasSession() && $this->cookies->count() && $this->cookies->has($this->getSession()->getName());
     }
 
     /**
@@ -1185,6 +1205,10 @@ class Request
         if (self::$trustedHostsLiterals || self::$trustedHostsRegexps) {
             // to avoid host header injection attacks, you should provide a list of trusted host patterns
 
+            if (self::$trustedHosts) {
+                trigger_deprecation('symfony/http-foundation', '8.2', 'Populating the "%s::$trustedHosts" property is deprecated; it has no effect anymore.', self::class);
+            }
+
             if (isset(self::$trustedHostsLiterals[$host])) {
                 return $host;
             }
@@ -1349,11 +1373,8 @@ class Request
             return null;
         }
 
-        if (strncmp($canonicalMimeType, 'application/', strlen('application/')) === 0 && strpos($canonicalMimeType, '+') !== false) {
-            $suffix = (string) substr(strrchr($canonicalMimeType, '+'), 1);
-            if (isset(self::STRUCTURED_SUFFIX_FORMATS[$suffix])) {
-                return self::STRUCTURED_SUFFIX_FORMATS[$suffix];
-            }
+        if (null !== $suffixFormat = self::getStructuredSuffixFormat($canonicalMimeType)) {
+            return $suffixFormat;
         }
 
         if ($subtypeFallback && strpos($canonicalMimeType, '/') !== false) {
@@ -1367,6 +1388,33 @@ class Request
         }
 
         return null;
+    }
+
+    /**
+     * Gets the format associated with the structured syntax suffix of the mime type.
+     *
+     * Unlike getFormat(), registered formats take no part in the resolution: only
+     * the "+suffix" of an "application/*" mime type is considered, e.g.
+     * "application/vnd.api+json" -> "json". Use it when the underlying
+     * serialization format matters more than the registered alias.
+     *
+     * @see https://datatracker.ietf.org/doc/html/rfc6839
+     */
+    public static function getStructuredSuffixFormat(?string $mimeType): ?string
+    {
+        if (!$mimeType) {
+            return null;
+        }
+
+        if (false !== $pos = strpos($mimeType, ';')) {
+            $mimeType = trim((string) substr($mimeType, 0, $pos));
+        }
+
+        if (strncmp($mimeType, 'application/', strlen('application/')) !== 0 || false === $suffix = strrchr($mimeType, '+')) {
+            return null;
+        }
+
+        return self::STRUCTURED_SUFFIX_FORMATS[substr($suffix, 1)] ?? null;
     }
 
     /**
@@ -1615,7 +1663,7 @@ class Request
     }
 
     /**
-     * Gets the Etags.
+     * @return list<string>
      */
     public function getETags(): array
     {
@@ -2265,18 +2313,6 @@ class Request
 
         // use preg_replace() instead of preg_match() to prevent DoS attacks with long host names
         return '' === preg_replace('/[-a-zA-Z0-9_]++\.?/', '', $host);
-    }
-
-    /**
-     * @param mixed $value
-     */
-    private static function setProperty(self $request, string $name, $value): void
-    {
-        static $cache;
-
-        $r = $cache[$name] ??= new \ReflectionProperty(self::class, $name);
-
-        $r->setRawValue($request, $value);
     }
 
     /**

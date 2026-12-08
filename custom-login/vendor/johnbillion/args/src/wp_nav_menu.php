@@ -36,11 +36,12 @@ class wp_nav_menu extends Shared\Base {
 	public string $menu_id;
 
 	/**
-	 * Whether to wrap the ul, and what to wrap it with.
-	 *
-	 * Default 'div'.
-	 */
-	public string $container;
+     * Whether to wrap the ul, and what to wrap it with. False for no container.
+     *
+     * Default 'div'.
+     * @var string|false
+     */
+    public $container;
 
 	/**
 	 * Class that is applied to the container.

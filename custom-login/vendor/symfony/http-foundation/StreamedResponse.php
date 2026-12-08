@@ -34,8 +34,9 @@ class StreamedResponse extends Response
     /**
      * @param callable|iterable<string>|null $callbackOrChunks
      * @param int                            $status           The HTTP status code (200 "OK" by default)
+     * @param mixed[]|\Symfony\Component\HttpFoundation\ResponseHeaderBag $headers
      */
-    public function __construct($callbackOrChunks = null, int $status = 200, array $headers = [])
+    public function __construct($callbackOrChunks = null, int $status = 200, $headers = [])
     {
         parent::__construct(null, $status, $headers);
 

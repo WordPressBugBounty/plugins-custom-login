@@ -7,6 +7,7 @@ $baseDir = dirname($vendorDir);
 
 return array(
     '6e3fae29631ef280660b3cdad06f25a8' => $vendorDir . '/symfony/deprecation-contracts/function.php',
+    'deecf9d6b2672fb73429f9b28fdee35f' => $vendorDir . '/symfony/polyfill-deepclone/bootstrap.php',
     '0e6d7bf4a5811bfa5cf40c5ccd6fae6a' => $vendorDir . '/symfony/polyfill-mbstring/bootstrap.php',
     'd24932181e8483081b47b64b5b06065a' => $vendorDir . '/oscarotero/env/src/env_function.php',
     'd7b84b18862ca404853ecae4a88762f0' => $vendorDir . '/yahnis-elsts/plugin-update-checker/load-v6p0.php',

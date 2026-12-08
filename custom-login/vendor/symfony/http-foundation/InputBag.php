@@ -89,10 +89,11 @@ final class InputBag extends ParameterBag
      */
     public function getInt(string $key, int $default = 0): int
     {
-        if ($this->filter($key, $default, \FILTER_VALIDATE_INT, ['flags' => \FILTER_REQUIRE_SCALAR | \FILTER_NULL_ON_FAILURE]) === null) {
+        $result = $this->filter($key, $default, \FILTER_VALIDATE_INT, ['flags' => \FILTER_REQUIRE_SCALAR | \FILTER_NULL_ON_FAILURE]);
+        if ($result === null) {
             throw new BadRequestException(\sprintf('Input value "%s" cannot be converted to "int".', $key));
         }
-        return $this->filter($key, $default, \FILTER_VALIDATE_INT, ['flags' => \FILTER_REQUIRE_SCALAR | \FILTER_NULL_ON_FAILURE]);
+        return $result;
     }
 
     /**
@@ -102,10 +103,11 @@ final class InputBag extends ParameterBag
      */
     public function getBoolean(string $key, bool $default = false): bool
     {
-        if ($this->filter($key, $default, \FILTER_VALIDATE_BOOL, ['flags' => \FILTER_REQUIRE_SCALAR | \FILTER_NULL_ON_FAILURE]) === null) {
+        $result = $this->filter($key, $default, \FILTER_VALIDATE_BOOL, ['flags' => \FILTER_REQUIRE_SCALAR | \FILTER_NULL_ON_FAILURE]);
+        if ($result === null) {
             throw new BadRequestException(\sprintf('Input value "%s" cannot be converted to "bool".', $key));
         }
-        return $this->filter($key, $default, \FILTER_VALIDATE_BOOL, ['flags' => \FILTER_REQUIRE_SCALAR | \FILTER_NULL_ON_FAILURE]);
+        return $result;
     }
 
     /**

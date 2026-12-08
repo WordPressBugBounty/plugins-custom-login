@@ -12,6 +12,7 @@
 namespace Symfony\Component\HttpFoundation\Session;
 
 use Symfony\Component\HttpFoundation\RequestStack;
+use Symfony\Component\HttpFoundation\Session\Attribute\AttributeBagInterface;
 use Symfony\Component\HttpFoundation\Session\Storage\SessionStorageFactoryInterface;
 
 // Help opcache.preload discover always-needed symbols
@@ -24,20 +25,29 @@ class SessionFactory implements SessionFactoryInterface
 {
     private RequestStack $requestStack;
     private SessionStorageFactoryInterface $storageFactory;
+    /**
+     * @var \Closure(): AttributeBagInterface|null
+     */
+    private ?\Closure $attributeBagFactory = null;
     private ?\Closure $usageReporter;
 
+    /**
+     * @param (\Closure(): AttributeBagInterface)|null $attributeBagFactory
+     */
     public function __construct(
         RequestStack $requestStack,
         SessionStorageFactoryInterface $storageFactory,
-        ?callable $usageReporter = null
+        ?callable $usageReporter = null,
+        ?\Closure $attributeBagFactory = null
     ) {
         $this->requestStack = $requestStack;
         $this->storageFactory = $storageFactory;
+        $this->attributeBagFactory = $attributeBagFactory;
         $this->usageReporter = null === $usageReporter ? null : \Closure::fromCallable($usageReporter);
     }
 
     public function createSession(): SessionInterface
     {
-        return new Session($this->storageFactory->createStorage($this->requestStack->getMainRequest()), null, null, $this->usageReporter);
+        return new Session($this->storageFactory->createStorage($this->requestStack->getMainRequest()), $this->attributeBagFactory ? ($this->attributeBagFactory)() : null, null, $this->usageReporter);
     }
 }

@@ -4,10 +4,11 @@
 
 namespace Composer\Autoload;
 
-class ComposerStaticInitd41f387f774ceab02f5c31f3fa2ac41b
+class ComposerStaticInit0d40c3419207f0bebb3468ce3dff56b5
 {
     public static $files = array (
         '6e3fae29631ef280660b3cdad06f25a8' => __DIR__ . '/..' . '/symfony/deprecation-contracts/function.php',
+        'deecf9d6b2672fb73429f9b28fdee35f' => __DIR__ . '/..' . '/symfony/polyfill-deepclone/bootstrap.php',
         '0e6d7bf4a5811bfa5cf40c5ccd6fae6a' => __DIR__ . '/..' . '/symfony/polyfill-mbstring/bootstrap.php',
         'd24932181e8483081b47b64b5b06065a' => __DIR__ . '/..' . '/oscarotero/env/src/env_function.php',
         'd7b84b18862ca404853ecae4a88762f0' => __DIR__ . '/..' . '/yahnis-elsts/plugin-update-checker/load-v6p0.php',
@@ -25,6 +26,7 @@ class ComposerStaticInitd41f387f774ceab02f5c31f3fa2ac41b
         'S' =>
         array (
             'Symfony\\Polyfill\\Mbstring\\' => 26,
+            'Symfony\\Polyfill\\DeepClone\\' => 27,
             'Symfony\\Component\\HttpFoundation\\' => 33,
         ),
         'P' =>
@@ -75,6 +77,10 @@ class ComposerStaticInitd41f387f774ceab02f5c31f3fa2ac41b
         'Symfony\\Polyfill\\Mbstring\\' =>
         array (
             0 => __DIR__ . '/..' . '/symfony/polyfill-mbstring',
+        ),
+        'Symfony\\Polyfill\\DeepClone\\' =>
+        array (
+            0 => __DIR__ . '/..' . '/symfony/polyfill-deepclone',
         ),
         'Symfony\\Component\\HttpFoundation\\' =>
         array (
@@ -398,6 +404,8 @@ class ComposerStaticInitd41f387f774ceab02f5c31f3fa2ac41b
         'DI\\Proxy\\NativeProxyFactory' => __DIR__ . '/..' . '/php-di/php-di/src/Proxy/NativeProxyFactory.php',
         'DI\\Proxy\\ProxyFactory' => __DIR__ . '/..' . '/php-di/php-di/src/Proxy/ProxyFactory.php',
         'DI\\Proxy\\ProxyFactoryInterface' => __DIR__ . '/..' . '/php-di/php-di/src/Proxy/ProxyFactoryInterface.php',
+        'DeepClone\\ClassNotFoundException' => __DIR__ . '/..' . '/symfony/polyfill-deepclone/Resources/stubs/ClassNotFoundException.php',
+        'DeepClone\\NotInstantiableException' => __DIR__ . '/..' . '/symfony/polyfill-deepclone/Resources/stubs/NotInstantiableException.php',
         'Dwnload\\EddSoftwareLicenseManager\\Edd\\AbstractLicenceManager' => __DIR__ . '/..' . '/dwnload/edd-software-license-manager/src/Edd/AbstractLicenceManager.php',
         'Dwnload\\EddSoftwareLicenseManager\\Edd\\License' => __DIR__ . '/..' . '/dwnload/edd-software-license-manager/src/Edd/License.php',
         'Dwnload\\EddSoftwareLicenseManager\\Edd\\LicenseManager' => __DIR__ . '/..' . '/dwnload/edd-software-license-manager/src/Edd/LicenseManager.php',
@@ -535,6 +543,7 @@ class ComposerStaticInitd41f387f774ceab02f5c31f3fa2ac41b
         'Symfony\\Component\\HttpFoundation\\Session\\SessionInterface' => __DIR__ . '/..' . '/symfony/http-foundation/Session/SessionInterface.php',
         'Symfony\\Component\\HttpFoundation\\Session\\SessionUtils' => __DIR__ . '/..' . '/symfony/http-foundation/Session/SessionUtils.php',
         'Symfony\\Component\\HttpFoundation\\Session\\Storage\\Handler\\AbstractSessionHandler' => __DIR__ . '/..' . '/symfony/http-foundation/Session/Storage/Handler/AbstractSessionHandler.php',
+        'Symfony\\Component\\HttpFoundation\\Session\\Storage\\Handler\\ClearableSessionHandlerInterface' => __DIR__ . '/..' . '/symfony/http-foundation/Session/Storage/Handler/ClearableSessionHandlerInterface.php',
         'Symfony\\Component\\HttpFoundation\\Session\\Storage\\Handler\\IdentityMarshaller' => __DIR__ . '/..' . '/symfony/http-foundation/Session/Storage/Handler/IdentityMarshaller.php',
         'Symfony\\Component\\HttpFoundation\\Session\\Storage\\Handler\\MarshallingSessionHandler' => __DIR__ . '/..' . '/symfony/http-foundation/Session/Storage/Handler/MarshallingSessionHandler.php',
         'Symfony\\Component\\HttpFoundation\\Session\\Storage\\Handler\\MemcachedSessionHandler' => __DIR__ . '/..' . '/symfony/http-foundation/Session/Storage/Handler/MemcachedSessionHandler.php',
@@ -560,6 +569,7 @@ class ComposerStaticInitd41f387f774ceab02f5c31f3fa2ac41b
         'Symfony\\Component\\HttpFoundation\\Session\\Storage\\SessionStorageInterface' => __DIR__ . '/..' . '/symfony/http-foundation/Session/Storage/SessionStorageInterface.php',
         'Symfony\\Component\\HttpFoundation\\StreamedJsonResponse' => __DIR__ . '/..' . '/symfony/http-foundation/StreamedJsonResponse.php',
         'Symfony\\Component\\HttpFoundation\\StreamedResponse' => __DIR__ . '/..' . '/symfony/http-foundation/StreamedResponse.php',
+        'Symfony\\Component\\HttpFoundation\\TargetedCacheControl' => __DIR__ . '/..' . '/symfony/http-foundation/TargetedCacheControl.php',
         'Symfony\\Component\\HttpFoundation\\Test\\Constraint\\RequestAttributeValueSame' => __DIR__ . '/..' . '/symfony/http-foundation/Test/Constraint/RequestAttributeValueSame.php',
         'Symfony\\Component\\HttpFoundation\\Test\\Constraint\\ResponseCookieValueSame' => __DIR__ . '/..' . '/symfony/http-foundation/Test/Constraint/ResponseCookieValueSame.php',
         'Symfony\\Component\\HttpFoundation\\Test\\Constraint\\ResponseFormatSame' => __DIR__ . '/..' . '/symfony/http-foundation/Test/Constraint/ResponseFormatSame.php',
@@ -574,6 +584,7 @@ class ComposerStaticInitd41f387f774ceab02f5c31f3fa2ac41b
         'Symfony\\Component\\HttpFoundation\\Test\\Constraint\\SessionHasFlashMessage' => __DIR__ . '/..' . '/symfony/http-foundation/Test/Constraint/SessionHasFlashMessage.php',
         'Symfony\\Component\\HttpFoundation\\UriSigner' => __DIR__ . '/..' . '/symfony/http-foundation/UriSigner.php',
         'Symfony\\Component\\HttpFoundation\\UrlHelper' => __DIR__ . '/..' . '/symfony/http-foundation/UrlHelper.php',
+        'Symfony\\Polyfill\\DeepClone\\DeepClone' => __DIR__ . '/..' . '/symfony/polyfill-deepclone/DeepClone.php',
         'Symfony\\Polyfill\\Mbstring\\Mbstring' => __DIR__ . '/..' . '/symfony/polyfill-mbstring/Mbstring.php',
         'TheFrosty\\CustomLogin\\Api\\Activator' => __DIR__ . '/../..' . '/src/Api/Activator.php',
         'TheFrosty\\CustomLogin\\Api\\Cron' => __DIR__ . '/../..' . '/src/Api/Cron.php',
@@ -674,6 +685,8 @@ class ComposerStaticInitd41f387f774ceab02f5c31f3fa2ac41b
         'TheFrosty\\WpUtilities\\Taxonomies\\TaxonomyTrait' => __DIR__ . '/..' . '/thefrosty/wp-utilities/src/Taxonomies/TaxonomyTrait.php',
         'TheFrosty\\WpUtilities\\Utils\\AbstractSingleton' => __DIR__ . '/..' . '/thefrosty/wp-utilities/src/Utils/AbstractSingleton.php',
         'TheFrosty\\WpUtilities\\Utils\\Anonymizer' => __DIR__ . '/..' . '/thefrosty/wp-utilities/src/Utils/Anonymizer.php',
+        'TheFrosty\\WpUtilities\\Utils\\Cloudflare' => __DIR__ . '/..' . '/thefrosty/wp-utilities/src/Utils/Cloudflare.php',
+        'TheFrosty\\WpUtilities\\Utils\\Composer' => __DIR__ . '/..' . '/thefrosty/wp-utilities/src/Utils/Composer.php',
         'TheFrosty\\WpUtilities\\Utils\\ObjectNames' => __DIR__ . '/..' . '/thefrosty/wp-utilities/src/Utils/ObjectNames.php',
         'TheFrosty\\WpUtilities\\Utils\\SingletonInterface' => __DIR__ . '/..' . '/thefrosty/wp-utilities/src/Utils/SingletonInterface.php',
         'TheFrosty\\WpUtilities\\Utils\\View' => __DIR__ . '/..' . '/thefrosty/wp-utilities/src/Utils/View.php',
@@ -703,9 +716,9 @@ class ComposerStaticInitd41f387f774ceab02f5c31f3fa2ac41b
     public static function getInitializer(ClassLoader $loader)
     {
         return \Closure::bind(function () use ($loader) {
-            $loader->prefixLengthsPsr4 = ComposerStaticInitd41f387f774ceab02f5c31f3fa2ac41b::$prefixLengthsPsr4;
-            $loader->prefixDirsPsr4 = ComposerStaticInitd41f387f774ceab02f5c31f3fa2ac41b::$prefixDirsPsr4;
-            $loader->classMap = ComposerStaticInitd41f387f774ceab02f5c31f3fa2ac41b::$classMap;
+            $loader->prefixLengthsPsr4 = ComposerStaticInit0d40c3419207f0bebb3468ce3dff56b5::$prefixLengthsPsr4;
+            $loader->prefixDirsPsr4 = ComposerStaticInit0d40c3419207f0bebb3468ce3dff56b5::$prefixDirsPsr4;
+            $loader->classMap = ComposerStaticInit0d40c3419207f0bebb3468ce3dff56b5::$classMap;
 
         }, null, ClassLoader::class);
     }

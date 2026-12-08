@@ -11,6 +11,7 @@
 
 namespace Symfony\Component\HttpFoundation\Session\Storage;
 
+use Psr\Clock\ClockInterface;
 use Symfony\Component\HttpFoundation\Session\SessionBagInterface;
 
 /**
@@ -34,6 +35,7 @@ class MetadataBag implements SessionBagInterface
      * @var int|null
      */
     private ?int $cookieLifetime = null;
+    private ?ClockInterface $clock = null;
     public const CREATED = 'c';
     public const UPDATED = 'u';
     public const LIFETIME = 'l';
@@ -48,11 +50,12 @@ class MetadataBag implements SessionBagInterface
      * @param int      $updateThreshold The time to wait between two UPDATED updates
      * @param int|null $cookieLifetime  The configured cookie lifetime; null to read from php.ini
      */
-    public function __construct(string $storageKey = '_sf2_meta', int $updateThreshold = 0, ?int $cookieLifetime = null)
+    public function __construct(string $storageKey = '_sf2_meta', int $updateThreshold = 0, ?int $cookieLifetime = null, ?ClockInterface $clock = null)
     {
         $this->storageKey = $storageKey;
         $this->updateThreshold = $updateThreshold;
         $this->cookieLifetime = $cookieLifetime;
+        $this->clock = $clock;
     }
 
     public function initialize(array &$array): void
@@ -62,7 +65,7 @@ class MetadataBag implements SessionBagInterface
         if (isset($array[self::CREATED])) {
             $this->lastUsed = $this->meta[self::UPDATED];
 
-            $timeStamp = time();
+            $timeStamp = (($nullsafeVariable1 = $this->clock) ? $nullsafeVariable1->now()->getTimestamp() : null) ?? time();
             if ($timeStamp - $array[self::UPDATED] >= $this->updateThreshold) {
                 $this->meta[self::UPDATED] = $timeStamp;
             }
@@ -141,7 +144,7 @@ class MetadataBag implements SessionBagInterface
 
     private function stampCreated(?int $lifetime = null): void
     {
-        $timeStamp = time();
+        $timeStamp = (($nullsafeVariable2 = $this->clock) ? $nullsafeVariable2->now()->getTimestamp() : null) ?? time();
         $this->meta[self::CREATED] = $this->meta[self::UPDATED] = $this->lastUsed = $timeStamp;
         $this->meta[self::LIFETIME] = $lifetime ?? $this->cookieLifetime ?? (int) \ini_get('session.cookie_lifetime');
     }

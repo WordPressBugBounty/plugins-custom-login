@@ -13,22 +13,24 @@ use WP_Term;
  */
 class wp_generate_tag_cloud extends Shared\Base {
 	/**
-	 * Smallest font size used to display tags.
-	 *
-	 * Paired with the value of `$unit`, to determine CSS text size unit.
-	 *
-	 * Default 8 (pt).
-	 */
-	public int $smallest;
+     * Smallest font size used to display tags.
+     *
+     * Paired with the value of `$unit`, to determine CSS text size unit.
+     *
+     * Default 8 (pt).
+     * @var float|int
+     */
+    public $smallest;
 
 	/**
-	 * Largest font size used to display tags.
-	 *
-	 * Paired with the value of `$unit`, to determine CSS text size unit.
-	 *
-	 * Default 22 (pt).
-	 */
-	public int $largest;
+     * Largest font size used to display tags.
+     *
+     * Paired with the value of `$unit`, to determine CSS text size unit.
+     *
+     * Default 22 (pt).
+     * @var float|int
+     */
+    public $largest;
 
 	/**
 	 * CSS text size unit to use with the `$smallest` and `$largest` values.

@@ -70,7 +70,7 @@ class Cookie
             'expires' => 0,
             'path' => '/',
             'domain' => null,
-            'secure' => false,
+            'secure' => null,
             'httponly' => false,
             'raw' => !$decode,
             'samesite' => null,
@@ -192,6 +192,7 @@ class Cookie
 
         self::validateAttribute('path', $path);
         self::validateAttribute('domain', $domain);
+        self::validateNamePrefix($name, $secure, $domain, $path ?: '/');
 
         $this->expire = self::expiresTimestamp($expire);
         $this->path = $path ?: '/';
@@ -217,6 +218,7 @@ class Cookie
     public function withDomain(?string $domain)
     {
         self::validateAttribute('domain', $domain);
+        self::validateNamePrefix($this->name, $this->secure, $domain, $this->path);
 
         $cookie = clone $this;
         $cookie->domain = $domain;
@@ -245,7 +247,7 @@ class Cookie
     {
         // convert expiration time to a Unix timestamp
         if ($expire instanceof \DateTimeInterface) {
-            $expire = $expire->format('U');
+            $expire = \PHP_INT_SIZE >= 8 ? $expire->getTimestamp() : $expire->format('U');
         } elseif (!is_numeric($expire)) {
             $expire = strtotime($expire);
 
@@ -274,6 +276,7 @@ class Cookie
     public function withPath(string $path)
     {
         self::validateAttribute('path', $path);
+        self::validateNamePrefix($this->name, $this->secure, $this->domain, '' === $path ? '/' : $path);
 
         $cookie = clone $this;
         $cookie->path = '' === $path ? '/' : $path;
@@ -287,6 +290,8 @@ class Cookie
      */
     public function withSecure(bool $secure = true)
     {
+        self::validateNamePrefix($this->name, $secure, $this->domain, $this->path);
+
         $cookie = clone $this;
         $cookie->secure = $secure;
 
@@ -511,5 +516,29 @@ class Cookie
     public function setSecureDefault(bool $default): void
     {
         $this->secureDefault = $default;
+    }
+
+    /**
+     * Rejects a "__Host-" prefixed name combined with attributes that make browsers discard the cookie.
+     *
+     * @see https://datatracker.ietf.org/doc/html/draft-ietf-httpbis-rfc6265bis#section-4.1.3
+     */
+    private static function validateNamePrefix(string $name, ?bool $secure, ?string $domain, string $path): void
+    {
+        if (false === $secure && (strncmp($name, '__Secure-', strlen('__Secure-')) === 0 || strncmp($name, '__Host-', strlen('__Host-')) === 0)) {
+            throw new \InvalidArgumentException(\sprintf('The cookie name "%s" uses a reserved prefix, which requires the "secure" flag to be enabled.', $name));
+        }
+
+        if (strncmp($name, '__Host-', strlen('__Host-')) !== 0) {
+            return;
+        }
+
+        if ('' !== (string) $domain) {
+            throw new \InvalidArgumentException(\sprintf('The cookie name "%s" uses the "__Host-" prefix, which requires the cookie to have no "domain" attribute.', $name));
+        }
+
+        if ('/' !== $path) {
+            throw new \InvalidArgumentException(\sprintf('The cookie name "%s" uses the "__Host-" prefix, which requires the cookie path to be "/".', $name));
+        }
     }
 }

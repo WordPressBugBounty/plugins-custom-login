@@ -139,7 +139,7 @@ class BinaryFileResponse extends Response
      */
     public function setAutoLastModified()
     {
-        $this->setLastModified(\DateTimeImmutable::createFromFormat('U', $this->tempFileObject ? time() : $this->file->getMTime()));
+        $this->setLastModified(\DateTimeImmutable::createFromTimestamp($this->tempFileObject ? time() : $this->file->getMTime()));
 
         return $this;
     }

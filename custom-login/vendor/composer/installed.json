@@ -334,17 +334,17 @@
         },
         {
             "name": "johnbillion/args",
-            "version": "2.6.0",
-            "version_normalized": "2.6.0.0",
+            "version": "2.7.0",
+            "version_normalized": "2.7.0.0",
             "source": {
                 "type": "git",
                 "url": "https://github.com/johnbillion/args.git",
-                "reference": "e75cff09889796dc16f884594c9398348f57147b"
+                "reference": "2925e8492cc61e29aef2e5075d644f412df1e798"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/johnbillion/args/zipball/e75cff09889796dc16f884594c9398348f57147b",
-                "reference": "e75cff09889796dc16f884594c9398348f57147b",
+                "url": "https://api.github.com/repos/johnbillion/args/zipball/2925e8492cc61e29aef2e5075d644f412df1e798",
+                "reference": "2925e8492cc61e29aef2e5075d644f412df1e798",
                 "shasum": ""
             },
             "require": {
@@ -360,11 +360,11 @@
                 "phpstan/phpstan-strict-rules": "2.0.8",
                 "phpunit/phpunit": "^9.0",
                 "roots/wordpress-core-installer": "1.100.0",
-                "roots/wordpress-full": "~7.1.0",
+                "roots/wordpress-full": "~7.2.0",
                 "szepeviktor/phpstan-wordpress": "2.0.3"
             },
-            "time": "2026-08-24T01:01:56+00:00",
-            "published-time": "2026-08-24T01:02:44+00:00",
+            "time": "2026-12-08T16:03:44+00:00",
+            "published-time": "2026-12-08T16:05:36+00:00",
             "type": "library",
             "extra": {
                 "args-shapes": [
@@ -695,7 +695,7 @@
             "description": "I don't want to get into an argument about this.",
             "support": {
                 "issues": "https://github.com/johnbillion/args/issues",
-                "source": "https://github.com/johnbillion/args/tree/2.6.0"
+                "source": "https://github.com/johnbillion/args/tree/2.7.0"
             },
             "funding": [
                 {
@@ -1099,22 +1099,23 @@
         },
         {
             "name": "symfony/http-foundation",
-            "version": "v8.1.13",
-            "version_normalized": "8.1.13.0",
+            "version": "v8.2.0",
+            "version_normalized": "8.2.0.0",
             "source": {
                 "type": "git",
                 "url": "https://github.com/symfony/http-foundation.git",
-                "reference": "d747c8ca49be1b4a7bdae31edbeefdb5d398e030"
+                "reference": "1685f3e33f16f0114c3232f470da627090d9ce48"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/symfony/http-foundation/zipball/d747c8ca49be1b4a7bdae31edbeefdb5d398e030",
-                "reference": "d747c8ca49be1b4a7bdae31edbeefdb5d398e030",
+                "url": "https://api.github.com/repos/symfony/http-foundation/zipball/1685f3e33f16f0114c3232f470da627090d9ce48",
+                "reference": "1685f3e33f16f0114c3232f470da627090d9ce48",
                 "shasum": ""
             },
             "require": {
                 "php": ">=8.4.1",
                 "symfony/deprecation-contracts": "^2.5|^3",
+                "symfony/polyfill-deepclone": "^1.43.1",
                 "symfony/polyfill-mbstring": "^1.1"
             },
             "conflict": {
@@ -1131,8 +1132,8 @@
                 "symfony/mime": "^7.4|^8.0",
                 "symfony/rate-limiter": "^7.4|^8.0"
             },
-            "time": "2026-11-27T14:07:58+00:00",
-            "published-time": "2026-11-27T14:49:52+00:00",
+            "time": "2026-11-27T14:09:33+00:00",
+            "published-time": "2026-11-28T12:13:01+00:00",
             "type": "library",
             "installation-source": "dist",
             "autoload": {
@@ -1160,7 +1161,7 @@
             "description": "Defines an object-oriented layer for the HTTP specification",
             "homepage": "https://symfony.com",
             "support": {
-                "source": "https://github.com/symfony/http-foundation/tree/v8.1.13"
+                "source": "https://github.com/symfony/http-foundation/tree/v8.2.0"
             },
             "funding": [
                 {
@@ -1183,18 +1184,109 @@
             "install-path": "../symfony/http-foundation"
         },
         {
-            "name": "symfony/polyfill-mbstring",
-            "version": "v1.43.3",
-            "version_normalized": "1.43.3.0",
+            "name": "symfony/polyfill-deepclone",
+            "version": "v1.44.1",
+            "version_normalized": "1.44.1.0",
             "source": {
                 "type": "git",
-                "url": "https://github.com/symfony/polyfill-mbstring.git",
-                "reference": "122889ed24dc000165bcbfd77ec412f15cbdfc6a"
+                "url": "https://github.com/symfony/polyfill-deepclone.git",
+                "reference": "cd7a13b7105f67b3a4c72fc1ba7809053804353a"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/symfony/polyfill-mbstring/zipball/122889ed24dc000165bcbfd77ec412f15cbdfc6a",
-                "reference": "122889ed24dc000165bcbfd77ec412f15cbdfc6a",
+                "url": "https://api.github.com/repos/symfony/polyfill-deepclone/zipball/cd7a13b7105f67b3a4c72fc1ba7809053804353a",
+                "reference": "cd7a13b7105f67b3a4c72fc1ba7809053804353a",
+                "shasum": ""
+            },
+            "require": {
+                "php": ">=8.1"
+            },
+            "provide": {
+                "ext-deepclone": "*"
+            },
+            "suggest": {
+                "ext-deepclone": "For best performance"
+            },
+            "time": "2026-12-05T08:29:24+00:00",
+            "published-time": "2026-12-05T15:40:29+00:00",
+            "type": "library",
+            "extra": {
+                "thanks": {
+                    "url": "https://github.com/symfony/polyfill",
+                    "name": "symfony/polyfill"
+                }
+            },
+            "installation-source": "dist",
+            "autoload": {
+                "files": [
+                    "bootstrap.php"
+                ],
+                "psr-4": {
+                    "Symfony\\Polyfill\\DeepClone\\": ""
+                },
+                "classmap": [
+                    "Resources/stubs"
+                ]
+            },
+            "notification-url": "https://packagist.org/downloads/",
+            "license": [
+                "MIT"
+            ],
+            "authors": [
+                {
+                    "name": "Nicolas Grekas",
+                    "email": "p@tchwork.com"
+                },
+                {
+                    "name": "Symfony Community",
+                    "homepage": "https://symfony.com/contributors"
+                }
+            ],
+            "description": "Symfony polyfill for the deepclone extension",
+            "homepage": "https://symfony.com",
+            "keywords": [
+                "compatibility",
+                "deepclone",
+                "polyfill",
+                "portable",
+                "shim"
+            ],
+            "support": {
+                "source": "https://github.com/symfony/polyfill-deepclone/tree/v1.44.1"
+            },
+            "funding": [
+                {
+                    "url": "https://symfony.com/sponsor",
+                    "type": "custom"
+                },
+                {
+                    "url": "https://github.com/fabpot",
+                    "type": "github"
+                },
+                {
+                    "url": "https://github.com/nicolas-grekas",
+                    "type": "github"
+                },
+                {
+                    "url": "https://tidelift.com/funding/github/packagist/symfony/symfony",
+                    "type": "tidelift"
+                }
+            ],
+            "install-path": "../symfony/polyfill-deepclone"
+        },
+        {
+            "name": "symfony/polyfill-mbstring",
+            "version": "v1.44.1",
+            "version_normalized": "1.44.1.0",
+            "source": {
+                "type": "git",
+                "url": "https://github.com/symfony/polyfill-mbstring.git",
+                "reference": "405fab322b57b5de45db8af1b1ef00d2190c8637"
+            },
+            "dist": {
+                "type": "zip",
+                "url": "https://api.github.com/repos/symfony/polyfill-mbstring/zipball/405fab322b57b5de45db8af1b1ef00d2190c8637",
+                "reference": "405fab322b57b5de45db8af1b1ef00d2190c8637",
                 "shasum": ""
             },
             "require": {
@@ -1207,8 +1299,8 @@
             "suggest": {
                 "ext-mbstring": "For best performance"
             },
-            "time": "2026-10-28T09:35:49+00:00",
-            "published-time": "2026-10-28T10:07:45+00:00",
+            "time": "2026-12-05T12:29:41+00:00",
+            "published-time": "2026-12-05T15:40:28+00:00",
             "type": "library",
             "extra": {
                 "thanks": {
@@ -1249,7 +1341,7 @@
                 "shim"
             ],
             "support": {
-                "source": "https://github.com/symfony/polyfill-mbstring/tree/v1.43.3"
+                "source": "https://github.com/symfony/polyfill-mbstring/tree/v1.44.1"
             },
             "funding": [
                 {
@@ -1273,17 +1365,17 @@
         },
         {
             "name": "thefrosty/wp-utilities",
-            "version": "v4.2.1",
-            "version_normalized": "4.2.1.0",
+            "version": "v4.4.0",
+            "version_normalized": "4.4.0.0",
             "source": {
                 "type": "git",
                 "url": "https://github.com/thefrosty/wp-utilities.git",
-                "reference": "8e20179eb96fab3b0519f9b3c543c341f30327a5"
+                "reference": "965027ff5881170ec3a6c4379111e4ed002fbd08"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/thefrosty/wp-utilities/zipball/8e20179eb96fab3b0519f9b3c543c341f30327a5",
-                "reference": "8e20179eb96fab3b0519f9b3c543c341f30327a5",
+                "url": "https://api.github.com/repos/thefrosty/wp-utilities/zipball/965027ff5881170ec3a6c4379111e4ed002fbd08",
+                "reference": "965027ff5881170ec3a6c4379111e4ed002fbd08",
                 "shasum": ""
             },
             "require": {
@@ -1311,6 +1403,7 @@
                 "slevomat/coding-standard": "^8.18",
                 "squizlabs/php_codesniffer": "^3.9",
                 "szepeviktor/phpstan-wordpress": "^2.0",
+                "thefrosty/wp-utilities-dev": "dev-main",
                 "wp-coding-standards/wpcs": "^3.1",
                 "wp-phpunit/wp-phpunit": "^7.0",
                 "yoast/phpunit-polyfills": "^4.0"
@@ -1323,8 +1416,8 @@
                 "pimple/pimple": "Simple PSR-11 container; PluginFactory falls back to it when PHP-DI is not installed.",
                 "yahnis-elsts/plugin-update-checker": "A custom update checker for WordPress plugins."
             },
-            "time": "2026-11-27T18:04:57+00:00",
-            "published-time": "2026-11-27T18:05:45+00:00",
+            "time": "2026-12-08T17:36:21+00:00",
+            "published-time": "2026-12-08T17:37:38+00:00",
             "type": "library",
             "installation-source": "dist",
             "autoload": {
@@ -1350,7 +1443,7 @@
             "description": "A library containing my standard development resources",
             "support": {
                 "issues": "https://github.com/thefrosty/wp-utilities/issues",
-                "source": "https://github.com/thefrosty/wp-utilities/tree/v4.2.1"
+                "source": "https://github.com/thefrosty/wp-utilities/tree/v4.4.0"
             },
             "install-path": "../thefrosty/wp-utilities"
         },

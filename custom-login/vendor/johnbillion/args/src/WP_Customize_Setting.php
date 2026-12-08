@@ -39,11 +39,12 @@ class WP_Customize_Setting extends Shared\Base {
 	public $theme_supports;
 
 	/**
-	 * Default value for the setting.
-	 *
-	 * Default is empty string.
-	 */
-	public string $default;
+     * Default value for the setting.
+     *
+     * Default is empty string.
+     * @var mixed
+     */
+    public $default;
 
 	/**
 	 * Options for rendering the live preview of changes in Customizer.

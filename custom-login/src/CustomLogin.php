@@ -11,14 +11,13 @@ use TheFrosty\CustomLogin\Settings\OptionKey;
 use TheFrosty\CustomLogin\Settings\OptionValue;
 use TheFrosty\CustomLogin\WpAdmin\Extensions;
 use TheFrosty\WpUtilities\Plugin\AbstractHookProvider;
+use TheFrosty\WpUtilities\Utils\Composer;
 
 use function add_query_arg;
 use function admin_url;
 use function apply_filters;
-use function is_readable;
 use function printf;
 use function sprintf;
-use function trailingslashit;
 use function untrailingslashit;
 use function update_option;
 
@@ -36,9 +35,10 @@ class CustomLogin extends AbstractHookProvider
      */
     public const API_URL = 'https://frosty.media/';
     /**
+     * @deprecated 6.0.1 Use \TheFrosty\WpUtilities\Utils\Composer::BUNDLED_AUTOLOADER.
      * @var string
      */
-    public const BUNDLED_AUTOLOADER = 'vendor/autoload.php';
+    public const BUNDLED_AUTOLOADER = Composer::BUNDLED_AUTOLOADER;
     /**
      * @var string
      */
@@ -46,7 +46,7 @@ class CustomLogin extends AbstractHookProvider
     /**
      * @var string
      */
-    public const VERSION = '6.0.0';
+    public const VERSION = '6.0.1';
 
     /**
      * Get the API URL.
@@ -62,12 +62,13 @@ class CustomLogin extends AbstractHookProvider
      * Whether Custom Login was installed with Composer (`composer require thefrosty/custom-login`) rather than from
      * a WordPress.org or GitHub release zip. Release zips bundle their dependencies (`vendor/autoload.php`); the
      * Composer package excludes `/vendor` (see `.gitattributes`), so the site's own autoloader loads them instead.
+     * @deprecated 6.0.1 Use \TheFrosty\WpUtilities\Utils\Composer::isComposerInstall().
      * @param string $directory The plugin's directory.
      * @return bool
      */
     public static function isComposerInstall(string $directory): bool
     {
-        return !is_readable(trailingslashit($directory) . self::BUNDLED_AUTOLOADER);
+        return Composer::isComposerInstall($directory);
     }
 
     /**
