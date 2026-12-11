@@ -15,6 +15,30 @@ if (!isset($instance) || !$instance instanceof DashboardWidget) {
 $widgetId = $instance->getWidget()->getWidgetId();
 $wpRemote = new class {
     use WpRemote;
+    /**
+     * @var string
+     */
+    private const KEY_CONSTANT = 'WP_UTILITIES_ENCRYPTION_KEY';
+    /**
+     * @var string
+     */
+    public const REST_HEADER_TOTAL = 'x-wp-total';
+    /**
+     * @var string
+     */
+    public const REST_PARAM_FIELDS = '_fields';
+    /**
+     * @var string
+     */
+    public const REST_PARAM_PAGE = 'page';
+    /**
+     * @var string
+     */
+    public const REST_PARAM_PER_PAGE = 'per_page';
+    /**
+     * @var string
+     */
+    public const FILTER_TIMEOUT = \TheFrosty\WpUtilities\Plugin\Plugin::TAG . '/wp_remote_timeout';
 };
 $posts ??= $wpRemote->retrieveBodyCached($instance->getWidget()->getFeedUrl(), WEEK_IN_SECONDS);
 $renderContent ??= true;
@@ -71,7 +95,14 @@ if ($items === []) {
                 $content .= '&nbsp;&nbsp;&nbsp;<span class="rss-date">' .
                     esc_html(date_i18n(get_option('date_format'), $timestamp)) . '</span>';
             }
-            $summary = is_string($item->content->rendered ?? null) ? $item->content->rendered : '';
+            // The excerpt, falling back to the content when the excerpt is missing or empty.
+            $summary = '';
+            foreach ([$item->excerpt->rendered ?? null, $item->content->rendered ?? null] as $rendered) {
+                if (is_string($rendered) && trim(wp_strip_all_tags($rendered)) !== '') {
+                    $summary = $rendered;
+                    break;
+                }
+            }
             $content .= '<div class="rssSummary">' .
                 esc_html(wp_strip_all_tags(wp_trim_words($summary, 28))) . '</div>';
         }

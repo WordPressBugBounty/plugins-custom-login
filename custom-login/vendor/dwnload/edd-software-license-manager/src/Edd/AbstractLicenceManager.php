@@ -47,6 +47,10 @@ abstract class AbstractLicenceManager
      */
     protected Plugin $parent;
     use TransientsTrait;
+    /**
+     * @var string
+     */
+    private const KEY_CONSTANT = 'WP_UTILITIES_ENCRYPTION_KEY';
 
     /**
      * @var string

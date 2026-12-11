@@ -30,6 +30,30 @@ class ImportExport extends AbstractContainerProvider
     use Postbox;
     use Viewable;
     use WpRemote;
+    /**
+     * @var string
+     */
+    private const KEY_CONSTANT = 'WP_UTILITIES_ENCRYPTION_KEY';
+    /**
+     * @var string
+     */
+    public const REST_HEADER_TOTAL = 'x-wp-total';
+    /**
+     * @var string
+     */
+    public const REST_PARAM_FIELDS = '_fields';
+    /**
+     * @var string
+     */
+    public const REST_PARAM_PAGE = 'page';
+    /**
+     * @var string
+     */
+    public const REST_PARAM_PER_PAGE = 'per_page';
+    /**
+     * @var string
+     */
+    public const FILTER_TIMEOUT = \TheFrosty\WpUtilities\Plugin\Plugin::TAG . '/wp_remote_timeout';
 
     /**
      * @var string

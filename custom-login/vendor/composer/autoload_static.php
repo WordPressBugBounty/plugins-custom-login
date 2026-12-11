@@ -4,14 +4,13 @@
 
 namespace Composer\Autoload;
 
-class ComposerStaticInit0d40c3419207f0bebb3468ce3dff56b5
+class ComposerStaticInite5b984fb23223d22c1dfcfbda80fddb0
 {
     public static $files = array (
         '6e3fae29631ef280660b3cdad06f25a8' => __DIR__ . '/..' . '/symfony/deprecation-contracts/function.php',
         'deecf9d6b2672fb73429f9b28fdee35f' => __DIR__ . '/..' . '/symfony/polyfill-deepclone/bootstrap.php',
         '0e6d7bf4a5811bfa5cf40c5ccd6fae6a' => __DIR__ . '/..' . '/symfony/polyfill-mbstring/bootstrap.php',
         'd24932181e8483081b47b64b5b06065a' => __DIR__ . '/..' . '/oscarotero/env/src/env_function.php',
-        'd7b84b18862ca404853ecae4a88762f0' => __DIR__ . '/..' . '/yahnis-elsts/plugin-update-checker/load-v6p0.php',
         '1a20c8c8ad0daee464581b090741335b' => __DIR__ . '/..' . '/thefrosty/wp-utilities/src/functions.php',
         'b33e3d135e5d9e47d845c576147bda89' => __DIR__ . '/..' . '/php-di/php-di/src/functions.php',
         'daae40667e0e805c1e3b33fa1d1fb32b' => __DIR__ . '/../..' . '/functions.php',
@@ -716,9 +715,9 @@ class ComposerStaticInit0d40c3419207f0bebb3468ce3dff56b5
     public static function getInitializer(ClassLoader $loader)
     {
         return \Closure::bind(function () use ($loader) {
-            $loader->prefixLengthsPsr4 = ComposerStaticInit0d40c3419207f0bebb3468ce3dff56b5::$prefixLengthsPsr4;
-            $loader->prefixDirsPsr4 = ComposerStaticInit0d40c3419207f0bebb3468ce3dff56b5::$prefixDirsPsr4;
-            $loader->classMap = ComposerStaticInit0d40c3419207f0bebb3468ce3dff56b5::$classMap;
+            $loader->prefixLengthsPsr4 = ComposerStaticInite5b984fb23223d22c1dfcfbda80fddb0::$prefixLengthsPsr4;
+            $loader->prefixDirsPsr4 = ComposerStaticInite5b984fb23223d22c1dfcfbda80fddb0::$prefixDirsPsr4;
+            $loader->classMap = ComposerStaticInite5b984fb23223d22c1dfcfbda80fddb0::$classMap;
 
         }, null, ClassLoader::class);
     }

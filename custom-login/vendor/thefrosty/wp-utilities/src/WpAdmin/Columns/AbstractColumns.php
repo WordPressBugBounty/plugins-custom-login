@@ -35,6 +35,10 @@ abstract class AbstractColumns extends AbstractHookProvider
 {
 
     use WpQueryTrait;
+    /**
+     * @var string
+     */
+    private const KEY_CONSTANT = 'WP_UTILITIES_ENCRYPTION_KEY';
 
     /**
      * @var string
